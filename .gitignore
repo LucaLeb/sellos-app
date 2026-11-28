@@ -1,0 +1,51 @@
+# Entornos y secretos (NUNCA versionar secretos reales)
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Compilación y caché
+dist/
+build/
+out/
+.vite/
+.nest/
+*.tsbuildinfo
+.cache/
+
+# Pruebas y cobertura
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores / IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Backups locales y volcados de base de datos
+backups/
+*.sql
+*.dump
+*.bak
+*.tar.gz
+
+# Excepción: las migraciones Prisma versionadas SÍ deben versionarse
+!apps/api/prisma/migrations/**/*.sql

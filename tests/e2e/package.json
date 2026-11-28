@@ -1,0 +1,24 @@
+{
+  "name": "@loyalty/e2e-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated opaque-box 4-tier E2E test suite for sellos-kravix Etapa 1",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:preflight": "vitest run -t \"Area A\""
+  },
+  "dependencies": {
+    "argon2": "^0.43.0",
+    "dotenv": "^16.4.7",
+    "mysql2": "^3.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "playwright-core": "^1.51.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.0"
+  }
+}
