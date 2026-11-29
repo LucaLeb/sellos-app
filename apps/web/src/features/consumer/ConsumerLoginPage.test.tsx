@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -170,7 +170,7 @@ describe('ConsumerLoginPage', () => {
     expect(
       await screen.findByRole('heading', { name: /mi perfil/i }, { timeout: 5000 }),
     ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(4);
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(4));
     expect(fetchSpy.mock.calls[1]?.[1]).toMatchObject({
       body: JSON.stringify({
         phone: '+5492974123456',

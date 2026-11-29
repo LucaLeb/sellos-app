@@ -128,16 +128,28 @@ describe('Tier 2 - Shared Package Boundaries', () => {
 
 describe('Tier 2 - Area B: Web & PWA Boundaries (@loyalty/web)', () => {
   let webProc: WebProcessHandle | null = null;
+  let apiProc: ApiProcessHandle | null = null;
   let browser: Browser | null = null;
 
   beforeAll(async () => {
-    webProc = await startWebPreview();
+    const apiPort = await allocatePort('127.0.0.1');
+    const apiTarget = `http://127.0.0.1:${apiPort}`;
+    webProc = await startWebPreview(undefined, 45000, apiTarget);
+    apiProc = await startApiProcess({
+      port: apiPort,
+      envOverrides: {
+        NODE_ENV: 'test',
+        OTP_PROVIDER: 'mock',
+        CORS_ORIGIN: webProc.baseUrl,
+      },
+    });
     browser = await launchBrowser();
-  });
+  }, 120000);
 
   afterAll(async () => {
     if (browser) await browser.close();
     if (webProc) await webProc.stop();
+    if (apiProc) await apiProc.stop();
   });
 
   it('T2-AB3 (#4): unknown route /ruta-inexistente renders gracefully inside app shell without uncaught errors', async () => {

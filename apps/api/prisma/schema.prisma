@@ -92,6 +92,31 @@ enum ReferralStatus {
   CANCELLED
 }
 
+enum AdPlacement {
+  HOME
+  EXPLORE
+  PROMOTIONS
+}
+
+enum AdCampaignStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  PENDING
+  ACTIVE
+  PAST_DUE
+  PAUSED
+  CANCELLED
+}
+
+enum PaymentProvider {
+  MANUAL
+  MERCADO_PAGO
+}
+
 model User {
   id              String     @id @default(uuid()) @db.VarChar(36)
   phone           String?    @unique(map: "uq_users_phone") @db.VarChar(20)
@@ -145,6 +170,8 @@ model Tenant {
   promotions      Promotion[]
   promotionRedemptions PromotionRedemption[]
   loyaltyTiers    LoyaltyTier[]
+  subscription    Subscription?
+  adCampaigns     AdCampaign[]
 
   @@index([status], map: "idx_tenants_status")
   @@map("tenants")
@@ -551,4 +578,71 @@ model Referral {
   @@unique([inviteeUserId], map: "uq_referrals_invitee")
   @@index([inviterUserId, status], map: "idx_referrals_inviter_status")
   @@map("referrals")
+}
+
+model Plan {
+  id                  String   @id @default(uuid()) @db.VarChar(36)
+  code                String   @unique(map: "uq_plans_code") @db.VarChar(40)
+  name                String   @db.VarChar(100)
+  description         String?  @db.VarChar(500)
+  price               Decimal  @default(0) @db.Decimal(12, 2)
+  currency            String   @default("ARS") @db.VarChar(3)
+  billingPeriod       String   @default("MONTHLY") @map("billing_period") @db.VarChar(20)
+  maxBranches         Int?     @map("max_branches")
+  maxEmployees        Int?     @map("max_employees")
+  maxPrograms         Int?     @map("max_programs")
+  maxActivePromotions Int?     @map("max_active_promotions")
+  maxCustomers        Int?     @map("max_customers")
+  features            Json?
+  isActive            Boolean  @default(true) @map("is_active")
+  sortOrder           Int      @default(0) @map("sort_order")
+  createdAt           DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  subscriptions Subscription[]
+
+  @@index([sortOrder], map: "idx_plans_sort_order")
+  @@map("plans")
+}
+
+model Subscription {
+  id                String             @id @default(uuid()) @db.VarChar(36)
+  tenantId          String             @unique(map: "uq_subscriptions_tenant") @map("tenant_id") @db.VarChar(36)
+  planId            String             @map("plan_id") @db.VarChar(36)
+  status            SubscriptionStatus @default(TRIAL)
+  provider          PaymentProvider    @default(MANUAL)
+  currentPeriodStart DateTime?         @map("current_period_start") @db.DateTime(3)
+  currentPeriodEnd  DateTime?          @map("current_period_end") @db.DateTime(3)
+  trialEndsAt       DateTime?          @map("trial_ends_at") @db.DateTime(3)
+  externalId        String?            @map("external_id") @db.VarChar(128)
+  notes             String?            @db.VarChar(500)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime           @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([status], map: "idx_subscriptions_status")
+  @@index([planId], map: "idx_subscriptions_plan_id")
+  @@map("subscriptions")
+}
+
+model AdCampaign {
+  id          String            @id @default(uuid()) @db.VarChar(36)
+  tenantId    String            @map("tenant_id") @db.VarChar(36)
+  name        String            @db.VarChar(150)
+  placement   AdPlacement
+  status      AdCampaignStatus  @default(ACTIVE)
+  startsAt    DateTime?         @map("starts_at") @db.DateTime(3)
+  endsAt      DateTime?         @map("ends_at") @db.DateTime(3)
+  impressions Int               @default(0)
+  clicks      Int               @default(0)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime          @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([tenantId, status], map: "idx_ad_campaigns_tenant_status")
+  @@index([placement, status], map: "idx_ad_campaigns_placement_status")
+  @@map("ad_campaigns")
 }

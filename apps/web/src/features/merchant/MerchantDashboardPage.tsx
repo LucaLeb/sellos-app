@@ -11,7 +11,9 @@ import { MerchantLoginForm } from './MerchantLoginForm';
 import { MerchantProfilePanel } from './MerchantProfilePanel';
 import { MerchantPromotionsPanel } from './MerchantPromotionsPanel';
 import { MerchantQrScanPanel } from './MerchantQrScanPanel';
+import { MerchantAdvertisingPanel } from './MerchantAdvertisingPanel';
 import { MerchantRegistrationForm } from './MerchantRegistrationForm';
+import { MerchantSubscriptionPanel } from './MerchantSubscriptionPanel';
 import { MerchantTeamPanel } from './MerchantTeamPanel';
 import { getMerchantModulesForRole, TENANT_ROLE_LABELS } from './merchantNav';
 
@@ -118,6 +120,10 @@ export function MerchantDashboardPage() {
         return <MerchantCustomersPanel tenantId={activeMembership.tenantId} />;
       case 'promociones':
         return <MerchantPromotionsPanel tenantId={activeMembership.tenantId} />;
+      case 'publicidad':
+        return <MerchantAdvertisingPanel tenantId={activeMembership.tenantId} />;
+      case 'suscripcion':
+        return <MerchantSubscriptionPanel tenantId={activeMembership.tenantId} />;
       case 'perfil-comercio':
         return <MerchantProfilePanel tenantId={activeMembership.tenantId} />;
       case 'sucursales':

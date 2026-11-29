@@ -13,6 +13,7 @@ import {
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { isUniqueConstraintError } from '../../core/shared/slug';
 import { AuditService } from '../auth/audit.service';
+import { BillingService } from '../billing/billing.service';
 import type {
   ConsumerPromotionDto,
   CreatePromotionDto,
@@ -66,6 +67,7 @@ export class PromotionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly billingService: BillingService,
   ) {}
 
   async list(tenantId: string): Promise<PromotionDto[]> {
@@ -84,6 +86,17 @@ export class PromotionsService {
     actorUserId: string,
     dto: CreatePromotionDto,
   ): Promise<PromotionDto> {
+    if ((dto.status ?? PromotionStatus.ACTIVE) === PromotionStatus.ACTIVE) {
+      const activePromotions = await this.prisma.promotion.count({
+        where: { tenantId, status: PromotionStatus.ACTIVE },
+      });
+      await this.billingService.assertWithinLimit(
+        tenantId,
+        'activePromotions',
+        activePromotions,
+      );
+    }
+
     const normalized = this.validateAndNormalize(dto);
     try {
       const promotion = await this.prisma.$transaction(async (tx) => {

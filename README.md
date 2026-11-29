@@ -2,7 +2,7 @@
 
 Plataforma multicomercio y multitenant de fidelización de clientes (sellos, puntos, niveles, cupones, recompensas y referidos) y publicidad local, diseñada inicialmente para comercios de **Caleta Olivia, Santa Cruz, Argentina**.
 
-> **Estado actual:** Etapas 1 a 5 implementadas y verificadas (fundamentos, comercios, consumidores/QR, fidelización y promociones/niveles/referidos). El Paso 4 de Etapa 1 (Docker Compose / Nginx) queda **diferido intencionalmente** para el despliegue/piloto (ver [ADR-0002](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)). Próximo paso: Etapa 6 (PWA pública y directorio).
+> **Estado actual:** Etapas 1 a 7 implementadas y verificadas (fundamentos, comercios, consumidores/QR, fidelización, promociones/niveles/referidos, directorio público y monetización base). El Paso 4 de Etapa 1 (Docker Compose / Nginx) queda **diferido intencionalmente** para el despliegue/piloto (ver [ADR-0002](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)). Próximo paso: Etapa 8 (Piloto).
 
 ## Arquitectura general
 
@@ -124,6 +124,27 @@ npm test --prefix tests/e2e   # suite E2E opaca por tiers 1-4
 
 **Detalle:** [Plan de implementación — Etapa 5](docs/architecture/etapa-5-plan.md).
 
+## Roadmap de Etapa 6 (PWA pública y directorio)
+
+- [x] **Directorio público:** categorías, búsqueda, comercios activos con perfil y ficha por slug.
+- [x] **Promociones públicas:** listado de promociones activas con filtros y condiciones.
+- [x] **Publicidad identificada:** campañas por ubicación, orden destacado y etiqueta “Publicidad”.
+- [x] **Métricas básicas:** impresiones server-side y registro de clics.
+- [x] **UI:** inicio con destacados, explorar real y detalle de comercio.
+
+**Detalle:** [Plan de implementación — Etapa 6](docs/architecture/etapa-6-plan.md).
+
+## Roadmap de Etapa 7 (Monetización)
+
+- [x] **Planes:** planes sembrados y CRUD desde superadmin con límites configurables.
+- [x] **Suscripciones:** asignación de plan, estado, período y proveedor por comercio.
+- [x] **Límites por plan:** validación en backend de sucursales, empleados, programas y promociones activas.
+- [x] **Publicidad administrada:** alta/activación de campañas desde superadmin y métricas para el comercio.
+- [x] **UI:** suscripción y publicidad en comercio; planes, suscripciones y campañas en superadmin.
+- [ ] **Mercado Pago y facturación fiscal:** pendiente de credenciales y definición (ver plan).
+
+**Detalle:** [Plan de implementación — Etapa 7](docs/architecture/etapa-7-plan.md).
+
 ## Documentación técnica
 
 - [Guía de puesta en marcha y recorrido funcional](docs/guides/puesta-en-marcha.md)
@@ -133,6 +154,8 @@ npm test --prefix tests/e2e   # suite E2E opaca por tiers 1-4
 - [Plan de implementación — Etapa 3](docs/architecture/etapa-3-plan.md)
 - [Plan de implementación — Etapa 4](docs/architecture/etapa-4-plan.md)
 - [Plan de implementación — Etapa 5](docs/architecture/etapa-5-plan.md)
+- [Plan de implementación — Etapa 6](docs/architecture/etapa-6-plan.md)
+- [Plan de implementación — Etapa 7](docs/architecture/etapa-7-plan.md)
 - [Guía de migraciones Prisma](docs/architecture/migraciones-prisma.md)
 - [ADR-0001: Monorepo y gestor de paquetes](docs/decisions/ADR-0001-monorepo-y-package-manager.md)
 - [ADR-0002: Diferimiento de Docker/Nginx en Etapa 1](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)

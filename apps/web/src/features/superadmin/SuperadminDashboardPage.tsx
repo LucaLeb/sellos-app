@@ -4,6 +4,8 @@ import { ApiError } from '../../shared/api/httpClient';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { StagePlaceholderCard } from '../../shared/ui/StagePlaceholderCard';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
+import { PlatformAdsPanel } from './PlatformAdsPanel';
+import { PlatformBillingPanel } from './PlatformBillingPanel';
 import { PlatformTenantsPanel } from './PlatformTenantsPanel';
 import { SuperadminLoginForm } from './SuperadminLoginForm';
 
@@ -17,14 +19,14 @@ const GOVERNANCE_MODULES = [
   {
     id: 'planes',
     label: 'Planes y suscripciones',
-    stage: 'Etapa 2',
-    description: 'Definición de planes comerciales, límites y seguimiento de suscripciones.',
+    stage: 'Etapa 7',
+    description: 'Planes, límites, asignación y estado de suscripciones por comercio.',
   },
   {
     id: 'publicidad',
     label: 'Espacios publicitarios',
-    stage: 'Etapa 6',
-    description: 'Gestión de campañas locales y pautas claramente identificadas como publicidad.',
+    stage: 'Etapa 7',
+    description: 'Campañas locales identificadas como publicidad con métricas de impresiones y clics.',
   },
   {
     id: 'auditoria',
@@ -166,6 +168,8 @@ export function SuperadminDashboardPage() {
             </section>
 
             {activeId === 'comercios' && <PlatformTenantsPanel />}
+            {activeId === 'planes' && <PlatformBillingPanel />}
+            {activeId === 'publicidad' && <PlatformAdsPanel />}
 
             <section className="grid gap-3 sm:grid-cols-2">
               {GOVERNANCE_MODULES.map((module) => (

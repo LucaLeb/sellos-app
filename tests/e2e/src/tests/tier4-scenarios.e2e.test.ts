@@ -94,8 +94,11 @@ describe('Tier 4 - Real-World End-to-End Scenarios', () => {
   let browser: Browser | null = null;
 
   beforeAll(async () => {
-    webProc = await startWebPreview();
+    const apiPort = await allocatePort('127.0.0.1');
+    const apiTarget = `http://127.0.0.1:${apiPort}`;
+    webProc = await startWebPreview(undefined, 45000, apiTarget);
     apiProc = await startApiProcess({
+      port: apiPort,
       envOverrides: {
         NODE_ENV: 'development',
         OTP_PROVIDER: 'mock',
@@ -103,7 +106,7 @@ describe('Tier 4 - Real-World End-to-End Scenarios', () => {
       },
     });
     browser = await launchBrowser();
-  });
+  }, 120000);
 
   afterAll(async () => {
     if (browser) await browser.close();

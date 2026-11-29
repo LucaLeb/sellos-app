@@ -18,6 +18,7 @@ import type { TenantRole as SharedTenantRole } from '@loyalty/shared-types';
 import { buildTenantSlugCandidates, isUniqueConstraintError } from '../../core/shared/slug';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { AuditService } from '../auth/audit.service';
+import { BillingService } from '../billing/billing.service';
 import type { CreateBranchDto, BusinessHourInputDto } from './dto/branch.dto';
 import type { UpdateBranchDto } from './dto/branch.dto';
 import type {
@@ -84,6 +85,7 @@ export class MerchantsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly billingService: BillingService,
   ) {}
 
   async listCategories() {
@@ -306,6 +308,15 @@ export class MerchantsService {
       validateBusinessHours(dto.businessHours);
     }
 
+    const activeBranchCount = await this.prisma.branch.count({
+      where: { tenantId, status: BranchStatus.ACTIVE },
+    });
+    await this.billingService.assertWithinLimit(
+      tenantId,
+      'branches',
+      activeBranchCount,
+    );
+
     const branch = await this.prisma.$transaction(async (tx) => {
       if (dto.isPrimary) {
         await tx.branch.updateMany({
@@ -497,6 +508,21 @@ export class MerchantsService {
     if (!canActorAssignRole(actorRole as TenantRole, dto.role)) {
       throw new ForbiddenException(
         'No tenés permisos para asignar ese rol en el comercio',
+      );
+    }
+
+    if (dto.role !== TenantRole.OWNER) {
+      const staffCount = await this.prisma.tenantMember.count({
+        where: {
+          tenantId,
+          status: TenantMemberStatus.ACTIVE,
+          role: { not: TenantRole.OWNER },
+        },
+      });
+      await this.billingService.assertWithinLimit(
+        tenantId,
+        'employees',
+        staffCount,
       );
     }
 

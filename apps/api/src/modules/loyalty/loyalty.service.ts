@@ -16,6 +16,7 @@ import {
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { isUniqueConstraintError } from '../../core/shared/slug';
 import { AuditService } from '../auth/audit.service';
+import { BillingService } from '../billing/billing.service';
 import { ReferralsService } from '../referrals/referrals.service';
 import type {
   CreateLoyaltyProgramDto,
@@ -152,6 +153,7 @@ export class LoyaltyService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly billingService: BillingService,
     private readonly referralsService: ReferralsService,
   ) {}
 
@@ -168,6 +170,15 @@ export class LoyaltyService {
     actorUserId: string,
     dto: CreateLoyaltyProgramDto,
   ): Promise<LoyaltyProgramDto> {
+    const programCount = await this.prisma.loyaltyProgram.count({
+      where: { tenantId },
+    });
+    await this.billingService.assertWithinLimit(
+      tenantId,
+      'programs',
+      programCount,
+    );
+
     const isStamps = dto.type === LoyaltyProgramType.STAMPS;
     if (isStamps && !dto.stampsRequired) {
       throw new BadRequestException(

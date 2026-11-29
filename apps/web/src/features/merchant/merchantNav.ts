@@ -74,10 +74,17 @@ export const MERCHANT_MODULES: readonly MerchantModuleItem[] = [
     allowedRoles: ['OWNER', 'ADMIN'],
   },
   {
+    id: 'publicidad',
+    label: 'Publicidad',
+    stage: 'Etapa 7',
+    description: 'Campañas destacadas asignadas y métricas de impresiones y clics.',
+    allowedRoles: ['OWNER', 'ADMIN'],
+  },
+  {
     id: 'suscripcion',
     label: 'Suscripción y facturación',
     stage: 'Etapa 7',
-    description: 'Estado del plan contratado y configuración comercial.',
+    description: 'Plan contratado, estado, período y límites.',
     allowedRoles: ['OWNER'],
   },
 ];

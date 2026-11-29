@@ -596,6 +596,205 @@ export interface MerchantCustomerAccount {
   };
 }
 
+export interface PublicCategory {
+  id: string;
+  slug: string;
+  name: string;
+  sortOrder: number;
+  merchantCount: number;
+}
+
+export interface PublicCategoryRef {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+export interface PublicPrimaryBranch {
+  id: string;
+  name: string;
+  addressLine: string;
+  city: string | null;
+}
+
+export interface PublicMerchantListItem {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  category: PublicCategoryRef | null;
+  city: string | null;
+  addressLine: string | null;
+  logoUrl: string | null;
+  coverUrl: string | null;
+  publicPhone: string | null;
+  branchCount: number;
+  primaryBranch: PublicPrimaryBranch | null;
+  sponsored: boolean;
+  sponsoredCampaignId: string | null;
+}
+
+export interface PublicMerchantListResponse {
+  items: PublicMerchantListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface PublicBusinessHour {
+  dayOfWeek: number;
+  opensAtMinutes: number;
+  closesAtMinutes: number;
+  isClosed: boolean;
+}
+
+export interface PublicBranch {
+  id: string;
+  name: string;
+  addressLine: string;
+  city: string | null;
+  province: string | null;
+  phone: string | null;
+  isPrimary: boolean;
+  businessHours: PublicBusinessHour[];
+}
+
+export interface PublicPromotion {
+  id: string;
+  tenantId: string;
+  tenantName: string;
+  tenantSlug: string;
+  category: PublicCategoryRef | null;
+  name: string;
+  description: string | null;
+  type: string;
+  code: string | null;
+  value: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  minPurchaseAmount: number | null;
+  conditions: string | null;
+  sponsored: boolean;
+  sponsoredCampaignId: string | null;
+}
+
+export interface PublicMerchantDetail extends PublicMerchantListItem {
+  whatsapp: string | null;
+  website: string | null;
+  province: string | null;
+  branches: PublicBranch[];
+  promotions: PublicPromotion[];
+}
+
+export interface PublicPromotionListResponse {
+  items: PublicPromotion[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface Plan {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  price: number;
+  currency: string;
+  billingPeriod: string;
+  maxBranches: number | null;
+  maxEmployees: number | null;
+  maxPrograms: number | null;
+  maxActivePromotions: number | null;
+  maxCustomers: number | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface Subscription {
+  id: string;
+  tenantId: string;
+  planId: string;
+  status: string;
+  provider: string;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  trialEndsAt: string | null;
+  notes: string | null;
+  plan?: Plan | null;
+}
+
+export interface TenantSubscriptionListItem {
+  tenantId: string;
+  tenantName: string;
+  tenantSlug: string;
+  tenantStatus: string;
+  subscription: Subscription | null;
+}
+
+export interface TenantSubscriptionListResponse {
+  items: TenantSubscriptionListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface CreatePlanInput {
+  code: string;
+  name: string;
+  description?: string;
+  price?: number;
+  currency?: string;
+  billingPeriod?: string;
+  maxBranches?: number | null;
+  maxEmployees?: number | null;
+  maxPrograms?: number | null;
+  maxActivePromotions?: number | null;
+  maxCustomers?: number | null;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
+export type UpdatePlanInput = Partial<CreatePlanInput>;
+
+export interface UpsertSubscriptionInput {
+  planId: string;
+  status?: string;
+  provider?: 'MANUAL' | 'MERCADO_PAGO';
+  currentPeriodStart?: string;
+  currentPeriodEnd?: string;
+  trialEndsAt?: string;
+  externalId?: string;
+  notes?: string;
+}
+
+export type AdPlacement = 'HOME' | 'EXPLORE' | 'PROMOTIONS';
+export type AdCampaignStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface AdCampaign {
+  id: string;
+  tenantId: string;
+  tenantName?: string;
+  name: string;
+  placement: AdPlacement;
+  status: AdCampaignStatus;
+  startsAt: string | null;
+  endsAt: string | null;
+  impressions: number;
+  clicks: number;
+  createdAt: string;
+}
+
+export interface CreateAdCampaignInput {
+  tenantId: string;
+  name: string;
+  placement: AdPlacement;
+  status?: AdCampaignStatus;
+  startsAt?: string;
+  endsAt?: string;
+}
+
+export type UpdateAdCampaignInput = Partial<CreateAdCampaignInput>;
+
 export interface PlatformTenantListItem {
   id: string;
   name: string;

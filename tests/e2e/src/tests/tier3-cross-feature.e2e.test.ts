@@ -20,6 +20,7 @@ import {
 } from '../harness/db.js';
 import { assertNoSecretLeak } from '../harness/env.js';
 import { httpRequest } from '../harness/http.js';
+import { allocatePort } from '../harness/ports.js';
 import {
   startWebPreview,
   type WebProcessHandle,
@@ -58,8 +59,11 @@ describe('Tier 3 - Cross-Feature Pairwise Combinations', () => {
   let browser: Browser | null = null;
 
   beforeAll(async () => {
-    webProc = await startWebPreview();
+    const apiPort = await allocatePort('127.0.0.1');
+    const apiTarget = `http://127.0.0.1:${apiPort}`;
+    webProc = await startWebPreview(undefined, 45000, apiTarget);
     apiProc = await startApiProcess({
+      port: apiPort,
       envOverrides: {
         NODE_ENV: 'test',
         OTP_PROVIDER: 'mock',
@@ -67,7 +71,7 @@ describe('Tier 3 - Cross-Feature Pairwise Combinations', () => {
       },
     });
     browser = await launchBrowser();
-  });
+  }, 120000);
 
   afterAll(async () => {
     if (browser) await browser.close();

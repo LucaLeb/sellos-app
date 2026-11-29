@@ -3,6 +3,7 @@ import { ConsumerCardsPage } from '../features/consumer/ConsumerCardsPage';
 import { ConsumerExplorePage } from '../features/consumer/ConsumerExplorePage';
 import { ConsumerHomePage } from '../features/consumer/ConsumerHomePage';
 import { ConsumerLoginPage } from '../features/consumer/ConsumerLoginPage';
+import { ConsumerMerchantDetailPage } from '../features/consumer/ConsumerMerchantDetailPage';
 import { ConsumerProfilePage } from '../features/consumer/ConsumerProfilePage';
 import { ConsumerQrPage } from '../features/consumer/ConsumerQrPage';
 import { MerchantDashboardPage } from '../features/merchant/MerchantDashboardPage';
@@ -31,6 +32,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<ConsumerHomePage />} />
       <Route path="/explorar" element={<ConsumerExplorePage />} />
+      <Route path="/comercios/:slug" element={<ConsumerMerchantDetailPage />} />
       <Route path="/tarjetas" element={<ConsumerCardsPage />} />
       <Route path="/mi-qr" element={<ConsumerQrPage />} />
       <Route path="/perfil" element={<ConsumerProfilePage />} />

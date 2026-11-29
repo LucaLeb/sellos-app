@@ -1,6 +1,6 @@
 # Guía de puesta en marcha y recorrido funcional
 
-Esta guía explica cómo arrancar el sistema en Windows 10 con MySQL 8 local y cómo recorrer las funcionalidades implementadas hasta la Etapa 5.
+Esta guía explica cómo arrancar el sistema en Windows 10 con MySQL 8 local y cómo recorrer las funcionalidades implementadas hasta la Etapa 7.
 
 > **Alcance actual:** Etapas 1 a 5 (fundamentos, comercios, consumidores/QR, fidelización y promociones/niveles/referidos). Docker/Nginx está diferido intencionalmente ([ADR-0002](../decisions/ADR-0002-diferimiento-docker-nginx.md)).
 
@@ -183,6 +183,20 @@ En `/comercio`:
 3. Cuando la cuenta invitada reciba su primera acreditación de sellos/puntos, la invitación pasa a `QUALIFIED`.
 4. La emisión automática del premio por referido todavía está pendiente de definición comercial.
 
+### 8.7 Directorio público y publicidad
+
+1. Sin iniciar sesión, entrá a `/explorar`: verás búsqueda, categorías y comercios activos con perfil.
+2. Abrí una ficha en `/comercios/:slug` para ver sucursales, horarios y promociones vigentes.
+3. Con el superadmin, creá una campaña en “Espacios publicitarios” (por ejemplo ubicación `EXPLORE`) para un comercio.
+4. Al refrescar `/explorar`, el comercio aparece primero y con la etiqueta **Publicidad**. El panel del comercio muestra impresiones y clics.
+
+### 8.8 Planes y suscripciones
+
+1. En `/superadmin` → “Planes y suscripciones”, asigná un plan a un comercio y elegí el estado (`TRIAL`, `ACTIVE`, etc.).
+2. En el panel del comercio, “Suscripción y facturación” muestra plan, estado, período y límites.
+3. Los límites del plan se aplican al crear sucursales, empleados, programas y promociones activas cuando la suscripción está `ACTIVE`/`TRIAL`.
+4. Mercado Pago y facturación fiscal todavía no están integrados: la suscripción se gestiona manualmente desde superadmin.
+
 ## 9. Pruebas
 
 ```powershell
@@ -221,11 +235,11 @@ mysqldump --host=127.0.0.1 --port=3306 --user=sellos_app --password --single-tra
 - **Etapa 3:** perfil consumidor, verificación de teléfono, QR firmado de corto TTL y un solo uso, escaneo auditado.
 - **Etapa 4:** programas de sellos/puntos, recompensas, cuentas, movimientos inmutables, acreditaciones y canjes idempotentes.
 - **Etapa 5:** promociones/cupones con límites, niveles por programa, referidos con calificación inicial.
+- **Etapa 6:** directorio público con búsqueda/categorías, ficha por comercio, promociones públicas, publicidad identificada y métricas de impresiones/clics.
+- **Etapa 7:** planes, suscripciones, límites por plan, campañas publicitarias administradas y métricas para el comercio.
 
 ### Pendiente por etapa
 
-- **Etapa 6 — PWA pública y directorio:** fichas públicas de comercios, búsqueda/categorías, promociones públicas, publicidad identificada y métricas básicas.
-- **Etapa 7 — Monetización:** planes, suscripciones, Mercado Pago, facturación/estados, campañas publicitarias y métricas.
 - **Etapa 8 — Piloto:** Docker Compose, Nginx, HTTPS, backups/restauración probada, hardening, pruebas de concurrencia y lanzamiento.
 
 ### Pendientes transversales
@@ -237,6 +251,9 @@ mysqldump --host=127.0.0.1 --port=3306 --user=sellos_app --password --single-tra
 - Subida real de imágenes (hoy logo/portada son URL).
 - Horarios que cruzan medianoche.
 - Seed/gestión de superadmins desde interfaz.
+- Mercado Pago: checkout, webhooks verificados y conciliación real de suscripciones.
+- Facturación fiscal (ARCA), comprobantes y cobro de campañas publicitarias.
+- Reglas de downgrade/upgrade de planes y período de gracia para `PAST_DUE`.
 - Proveedor OTP real (SMS/WhatsApp) y proveedor de email.
 - Dominio, HTTPS, CI, observabilidad y remoto Git.
 - Documentos legales (Términos/Privacidad) y flujos de acceso/supresión de datos (Ley 25.326).

@@ -41,6 +41,7 @@ import {
   REPO_ROOT,
 } from '../harness/env.js';
 import { httpRequest } from '../harness/http.js';
+import { allocatePort } from '../harness/ports.js';
 import {
   inspectWebDist,
   startWebPreview,
@@ -300,16 +301,28 @@ describe('Tier 1 - Area B: Frontend Web & PWA (@loyalty/web)', () => {
 
   describe('Runtime checks (built @loyalty/web)', () => {
     let webProc: WebProcessHandle | null = null;
+    let apiProc: ApiProcessHandle | null = null;
     let browser: Browser | null = null;
 
     beforeAll(async () => {
-      webProc = await startWebPreview();
+      const apiPort = await allocatePort('127.0.0.1');
+      const apiTarget = `http://127.0.0.1:${apiPort}`;
+      webProc = await startWebPreview(undefined, 45000, apiTarget);
+      apiProc = await startApiProcess({
+        port: apiPort,
+        envOverrides: {
+          NODE_ENV: 'test',
+          OTP_PROVIDER: 'mock',
+          CORS_ORIGIN: webProc.baseUrl,
+        },
+      });
       browser = await launchBrowser();
     }, 120000);
 
     afterAll(async () => {
       if (browser) await browser.close();
       if (webProc) await webProc.stop();
+      if (apiProc) await apiProc.stop();
     });
 
     it('T1-B2 (#3): renders mobile-first at 375x812 and desktop 1280x800 without horizontal overflow or JS errors', async () => {

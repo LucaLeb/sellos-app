@@ -1,5 +1,6 @@
 import { defaultHttpClient, type HttpClient } from './httpClient';
 import type {
+  AdCampaign,
   CreateBranchInput,
   CreateLoyaltyProgramInput,
   CreateLoyaltyTierInput,
@@ -25,6 +26,7 @@ import type {
   RegisterTenantResponse,
   ScanQrInput,
   ScanQrResult,
+  Subscription,
   TenantBranch,
   TenantCategorySummary,
   TenantMember,
@@ -312,6 +314,14 @@ export function createMerchantApi(client: HttpClient = defaultHttpClient) {
       return client.request<PromotionRedemption[]>(
         tenantPath(tenantId, `/promotions/redemptions${query}`),
       );
+    },
+
+    getSubscription(tenantId: string): Promise<Subscription | null> {
+      return client.request<Subscription | null>(tenantPath(tenantId, '/subscription'));
+    },
+
+    listAdCampaigns(tenantId: string): Promise<AdCampaign[]> {
+      return client.request<AdCampaign[]>(tenantPath(tenantId, '/ad-campaigns'));
     },
 
     scanQr(tenantId: string, payload: ScanQrInput): Promise<ScanQrResult> {

@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import type { PublicMerchantListItem } from '../../shared/api/types';
+import { publicApi } from '../../shared/api/publicApi';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { HealthStatusWidget } from '../../shared/ui/HealthStatusWidget';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
@@ -6,6 +9,20 @@ import { ConsumerLayout } from '../../app/layouts/ConsumerLayout';
 
 export function ConsumerHomePage() {
   const { isAuthenticated, user } = useAuth();
+  const [featured, setFeatured] = useState<PublicMerchantListItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    publicApi
+      .listMerchants({ pageSize: 3 })
+      .then((response) => {
+        if (active) setFeatured(response.items);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <ConsumerLayout>
@@ -102,6 +119,46 @@ export function ConsumerHomePage() {
             </Link>
           </article>
         </section>
+
+        {featured.length > 0 && (
+          <section
+            aria-label="Comercios destacados"
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">Comercios destacados</h2>
+              <Link to="/explorar" className="text-xs font-semibold text-brand-700 hover:underline">
+                Ver todo el directorio →
+              </Link>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {featured.map((merchant) => (
+                <Link
+                  key={merchant.id}
+                  to={`/comercios/${merchant.slug}`}
+                  onClick={() => {
+                    if (merchant.sponsoredCampaignId) {
+                      void publicApi
+                        .trackAdClick(merchant.sponsoredCampaignId)
+                        .catch(() => undefined);
+                    }
+                  }}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-brand-200"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {merchant.name}
+                    </p>
+                    {merchant.sponsored && <StatusBadge label="Publicidad" tone="warning" />}
+                  </div>
+                  <p className="mt-1 truncate text-xs text-slate-600">
+                    {merchant.category?.name ?? 'Comercio local'}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <HealthStatusWidget />
       </div>

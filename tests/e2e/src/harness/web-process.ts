@@ -76,11 +76,15 @@ export interface WebProcessHandle {
 export async function startWebPreview(
   requestedPort?: number,
   startupTimeoutMs = 45000,
+  apiProxyTarget?: string,
 ): Promise<WebProcessHandle> {
   inspectWebDist();
   const viteCli = resolveViteCliPath();
   const port = requestedPort ?? (await allocatePort('127.0.0.1'));
   const webDir = path.join(REPO_ROOT, 'apps', 'web');
+  const env = apiProxyTarget
+    ? { ...process.env, VITE_API_PROXY_TARGET: apiProxyTarget }
+    : undefined;
 
   const logs: string[] = [];
   const child = spawn(
@@ -90,6 +94,7 @@ export async function startWebPreview(
       cwd: webDir,
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
+      ...(env ? { env } : {}),
     },
   );
 
