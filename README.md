@@ -126,6 +126,7 @@ npm test --prefix tests/e2e   # suite E2E opaca por tiers 1-4
 
 ## Documentación técnica
 
+- [Guía de puesta en marcha y recorrido funcional](docs/guides/puesta-en-marcha.md)
 - [Contexto funcional y técnico](contexto_proyecto_saas_fidelizacion.md)
 - [Plan de implementación — Etapa 1](docs/architecture/etapa-1-plan.md)
 - [Plan de implementación — Etapa 2](docs/architecture/etapa-2-plan.md)
