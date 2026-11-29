@@ -4,7 +4,12 @@ import { ApiError } from '../../shared/api/httpClient';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { StagePlaceholderCard } from '../../shared/ui/StagePlaceholderCard';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
+import { MerchantBranchesPanel } from './MerchantBranchesPanel';
 import { MerchantLoginForm } from './MerchantLoginForm';
+import { MerchantProfilePanel } from './MerchantProfilePanel';
+import { MerchantQrScanPanel } from './MerchantQrScanPanel';
+import { MerchantRegistrationForm } from './MerchantRegistrationForm';
+import { MerchantTeamPanel } from './MerchantTeamPanel';
 import { getMerchantModulesForRole, TENANT_ROLE_LABELS } from './merchantNav';
 
 export function MerchantDashboardPage() {
@@ -19,25 +24,42 @@ export function MerchantDashboardPage() {
     [memberships],
   );
 
-  const inactiveMemberships = useMemo(
-    () => memberships.filter((membership) => membership.status !== 'ACTIVE'),
-    [memberships],
+  const operableMemberships = useMemo(
+    () =>
+      activeMemberships.filter(
+        (membership) =>
+          membership.tenantStatus === undefined ||
+          membership.tenantStatus === 'ACTIVE',
+      ),
+    [activeMemberships],
   );
 
   const activeMembership = useMemo(() => {
-    if (activeMemberships.length === 0) {
+    if (operableMemberships.length === 0) {
       return null;
     }
     return (
-      activeMemberships.find((item) => item.tenantId === selectedTenantId) ??
-      activeMemberships[0] ??
+      operableMemberships.find((item) => item.tenantId === selectedTenantId) ??
+      operableMemberships[0] ??
       null
     );
-  }, [activeMemberships, selectedTenantId]);
+  }, [operableMemberships, selectedTenantId]);
 
   const visibleModules = useMemo(
     () => (activeMembership ? getMerchantModulesForRole(activeMembership.role) : []),
     [activeMembership],
+  );
+
+  const effectiveSectionId = useMemo(() => {
+    if (visibleModules.some((module) => module.id === activeSectionId)) {
+      return activeSectionId;
+    }
+    return 'resumen';
+  }, [activeSectionId, visibleModules]);
+
+  const selectedModule = useMemo(
+    () => visibleModules.find((module) => module.id === effectiveSectionId) ?? null,
+    [effectiveSectionId, visibleModules],
   );
 
   const navItems: AdminNavItem[] = useMemo(() => {
@@ -56,10 +78,10 @@ export function MerchantDashboardPage() {
       id: module.id,
       label: module.label,
       badge: module.stage,
-      active: activeSectionId === module.id,
+      active: effectiveSectionId === module.id,
       onSelect: () => setActiveSectionId(module.id),
     }));
-  }, [activeMembership, activeSectionId, isAuthenticated, visibleModules]);
+  }, [activeMembership, effectiveSectionId, isAuthenticated, visibleModules]);
 
   async function handleVerifyBackendContext() {
     if (!activeMembership) return;
@@ -78,6 +100,47 @@ export function MerchantDashboardPage() {
       );
     } finally {
       setCheckingContext(false);
+    }
+  }
+
+  function renderActiveModule() {
+    if (!activeMembership || !selectedModule) return null;
+
+    switch (effectiveSectionId) {
+      case 'operacion-qr':
+        return <MerchantQrScanPanel tenantId={activeMembership.tenantId} />;
+      case 'perfil-comercio':
+        return <MerchantProfilePanel tenantId={activeMembership.tenantId} />;
+      case 'sucursales':
+        return <MerchantBranchesPanel tenantId={activeMembership.tenantId} />;
+      case 'equipo':
+        return (
+          <MerchantTeamPanel
+            tenantId={activeMembership.tenantId}
+            actorRole={activeMembership.role}
+          />
+        );
+      case 'resumen':
+        return (
+          <section className="grid gap-3 sm:grid-cols-2">
+            {visibleModules.map((module) => (
+              <StagePlaceholderCard
+                key={module.id}
+                title={module.label}
+                stageLabel={module.stage}
+                description={module.description}
+              />
+            ))}
+          </section>
+        );
+      default:
+        return (
+          <StagePlaceholderCard
+            title={selectedModule.label}
+            stageLabel={selectedModule.stage}
+            description={selectedModule.description}
+          />
+        );
     }
   }
 
@@ -118,17 +181,20 @@ export function MerchantDashboardPage() {
         ) : !isAuthenticated ? (
           <MerchantLoginForm />
         ) : memberships.length === 0 ? (
-          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-            <h2 className="text-base font-semibold text-amber-900">
-              Tu cuenta no tiene comercios asignados
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-amber-800">
-              Ingresaste como {user?.phone ?? user?.email ?? 'usuario'}, pero no registrás
-              membresías activas en ningún comercio adherido. El alta comercial se
-              habilitará en la Etapa 2.
-            </p>
-          </section>
-        ) : activeMemberships.length === 0 ? (
+          <div className="space-y-4">
+            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+              <h2 className="text-base font-semibold text-amber-900">
+                Tu cuenta no tiene comercios asignados
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-amber-800">
+                Ingresaste como {user?.phone ?? user?.email ?? 'usuario'}, pero no registrás
+                membresías en ningún comercio adherido. Podés solicitar el alta de tu
+                comercio o pedir a un propietario que te agregue al equipo.
+              </p>
+            </section>
+            <MerchantRegistrationForm />
+          </div>
+        ) : operableMemberships.length === 0 ? (
           <section
             role="alert"
             className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
@@ -138,11 +204,11 @@ export function MerchantDashboardPage() {
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-amber-800">
               Ingresaste como {user?.phone ?? user?.email ?? 'usuario'}, pero ninguna de tus
-              membresías comerciales tiene estado <code>ACTIVE</code>. Hasta no contar con
-              una membresía habilitada no podés acceder a los módulos operativos.
+              membresías comerciales está habilitada para operar. Si el comercio está
+              pendiente de aprobación, esperá la validación de la plataforma.
             </p>
             <ul className="mt-3 space-y-2">
-              {inactiveMemberships.map((membership) => (
+              {memberships.map((membership) => (
                 <li
                   key={membership.tenantId}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs"
@@ -151,7 +217,18 @@ export function MerchantDashboardPage() {
                     {membership.tenantName ?? membership.tenantSlug} —{' '}
                     {TENANT_ROLE_LABELS[membership.role]} ({membership.role})
                   </span>
-                  <StatusBadge label={`Estado: ${membership.status}`} tone="warning" />
+                  <span className="flex flex-wrap gap-1.5">
+                    <StatusBadge
+                      label={`Estado: ${membership.status}`}
+                      tone="warning"
+                    />
+                    {membership.tenantStatus && (
+                      <StatusBadge
+                        label={`Comercio: ${membership.tenantStatus}`}
+                        tone={membership.tenantStatus === 'PENDING' ? 'warning' : 'danger'}
+                      />
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -188,7 +265,7 @@ export function MerchantDashboardPage() {
                 </div>
               </div>
 
-              {activeMemberships.length > 1 && (
+              {operableMemberships.length > 1 && (
                 <div className="mt-3 border-t border-slate-100 pt-3">
                   <label
                     htmlFor="tenant-selector"
@@ -206,7 +283,7 @@ export function MerchantDashboardPage() {
                     }}
                     className="mt-1.5 w-full max-w-sm rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
                   >
-                    {activeMemberships.map((membership) => (
+                    {operableMemberships.map((membership) => (
                       <option key={membership.tenantId} value={membership.tenantId}>
                         {membership.tenantName ?? membership.tenantSlug} (
                         {TENANT_ROLE_LABELS[membership.role]})
@@ -226,16 +303,7 @@ export function MerchantDashboardPage() {
               )}
             </section>
 
-            <section className="grid gap-3 sm:grid-cols-2">
-              {visibleModules.map((module) => (
-                <StagePlaceholderCard
-                  key={module.id}
-                  title={module.label}
-                  stageLabel={module.stage}
-                  description={module.description}
-                />
-              ))}
-            </section>
+            {renderActiveModule()}
           </div>
         )}
       </div>

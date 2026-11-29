@@ -23,25 +23,57 @@ describe('ConsumerProfilePage', () => {
 
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            user: {
-              id: 'usr-123',
-              phone: '+5492974111222',
-              email: null,
-              fullName: 'Mateo Díaz',
-              isPlatformAdmin: false,
-              status: 'ACTIVE',
-            },
-            memberships: [],
-          }),
-          { status: 200 },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ revoked: true }), { status: 200 }),
-      );
+      .mockImplementation(async (input) => {
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url;
+
+        if (url.includes('/auth/me')) {
+          return new Response(
+            JSON.stringify({
+              user: {
+                id: 'usr-123',
+                phone: '+5492974111222',
+                email: null,
+                fullName: 'Mateo Díaz',
+                isPlatformAdmin: false,
+                status: 'ACTIVE',
+              },
+              memberships: [],
+            }),
+            { status: 200 },
+          );
+        }
+
+        if (url.includes('/consumer/profile')) {
+          return new Response(
+            JSON.stringify({
+              user: {
+                id: 'usr-123',
+                phone: '+5492974111222',
+                email: null,
+                fullName: 'Mateo Díaz',
+                phoneVerified: true,
+                phoneVerifiedAt: '2026-11-28T00:00:00.000Z',
+                status: 'ACTIVE',
+              },
+              profile: null,
+            }),
+            { status: 200 },
+          );
+        }
+
+        if (url.includes('/auth/logout')) {
+          return new Response(JSON.stringify({ revoked: true }), {
+            status: 200,
+          });
+        }
+
+        throw new Error(`Unexpected fetch: ${url}`);
+      });
 
     const user = userEvent.setup();
     render(

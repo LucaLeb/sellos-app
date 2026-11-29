@@ -13,8 +13,14 @@ enum UserStatus {
 }
 
 enum TenantStatus {
+  PENDING
   ACTIVE
   SUSPENDED
+}
+
+enum BranchStatus {
+  ACTIVE
+  INACTIVE
 }
 
 enum TenantRole {
@@ -47,6 +53,7 @@ model User {
   passwordHash    String?    @map("password_hash") @db.VarChar(255)
   fullName        String?    @map("full_name") @db.VarChar(150)
   isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
+  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.DateTime(3)
   status          UserStatus @default(ACTIVE)
   createdAt       DateTime   @default(now()) @map("created_at") @db.DateTime(3)
   updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
@@ -56,6 +63,9 @@ model User {
   otpChallenges     OtpChallenge[]
   consents          Consent[]
   auditLogs         AuditLog[]     @relation("AuditActor")
+  customerProfile   CustomerProfile?
+  qrTokens          QrToken[]      @relation("QrTokenOwner")
+  consumedQrTokens  QrToken[]      @relation("QrTokenConsumer")
 
   @@index([status], map: "idx_users_status")
   @@map("users")
@@ -71,9 +81,120 @@ model Tenant {
 
   members   TenantMember[]
   auditLogs AuditLog[]     @relation("AuditTenant")
+  profile   MerchantProfile?
+  branches  Branch[]
+  qrTokens  QrToken[]      @relation("QrTokenTenant")
 
   @@index([status], map: "idx_tenants_status")
   @@map("tenants")
+}
+
+model TenantCategory {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  slug      String   @unique(map: "uq_tenant_categories_slug") @db.VarChar(80)
+  name      String   @db.VarChar(120)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  profiles MerchantProfile[]
+
+  @@index([sortOrder], map: "idx_tenant_categories_sort_order")
+  @@map("tenant_categories")
+}
+
+model MerchantProfile {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @unique(map: "uq_merchant_profiles_tenant_id") @map("tenant_id") @db.VarChar(36)
+  categoryId   String?  @map("category_id") @db.VarChar(36)
+  description  String?  @db.Text
+  publicPhone  String?  @map("public_phone") @db.VarChar(32)
+  whatsapp     String?  @db.VarChar(32)
+  website      String?  @db.VarChar(255)
+  addressLine  String?  @map("address_line") @db.VarChar(255)
+  city         String?  @db.VarChar(120)
+  province     String?  @db.VarChar(120)
+  logoUrl      String?  @map("logo_url") @db.VarChar(512)
+  coverUrl     String?  @map("cover_url") @db.VarChar(512)
+  socials      Json?
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  category TenantCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([categoryId], map: "idx_merchant_profiles_category_id")
+  @@map("merchant_profiles")
+}
+
+model Branch {
+  id          String       @id @default(uuid()) @db.VarChar(36)
+  tenantId    String       @map("tenant_id") @db.VarChar(36)
+  name        String       @db.VarChar(150)
+  addressLine String       @map("address_line") @db.VarChar(255)
+  city        String?      @db.VarChar(120)
+  province    String?      @db.VarChar(120)
+  phone       String?      @db.VarChar(32)
+  isPrimary   Boolean      @default(false) @map("is_primary")
+  status      BranchStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  businessHours BusinessHour[]
+  qrTokens      QrToken[]      @relation("QrTokenBranch")
+
+  @@index([tenantId, status], map: "idx_branches_tenant_status")
+  @@map("branches")
+}
+
+model BusinessHour {
+  id               String  @id @default(uuid()) @db.VarChar(36)
+  branchId         String  @map("branch_id") @db.VarChar(36)
+  dayOfWeek        Int     @map("day_of_week")
+  opensAtMinutes   Int     @map("opens_at_minutes")
+  closesAtMinutes  Int     @map("closes_at_minutes")
+  isClosed         Boolean @default(false) @map("is_closed")
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([branchId, dayOfWeek], map: "uq_business_hours_branch_day")
+  @@index([branchId], map: "idx_business_hours_branch_id")
+  @@map("business_hours")
+}
+
+model CustomerProfile {
+  id          String    @id @default(uuid()) @db.VarChar(36)
+  userId      String    @unique(map: "uq_customer_profiles_user_id") @map("user_id") @db.VarChar(36)
+  displayName String?   @map("display_name") @db.VarChar(150)
+  birthDate   DateTime? @map("birth_date") @db.Date
+  city        String?   @db.VarChar(120)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("customer_profiles")
+}
+
+model QrToken {
+  id                 String    @id @default(uuid()) @db.VarChar(36)
+  userId             String    @map("user_id") @db.VarChar(36)
+  nonceHash          String    @unique(map: "uq_qr_tokens_nonce_hash") @map("nonce_hash") @db.VarChar(64)
+  expiresAt          DateTime  @map("expires_at") @db.DateTime(3)
+  consumedAt         DateTime? @map("consumed_at") @db.DateTime(3)
+  consumedByUserId   String?   @map("consumed_by_user_id") @db.VarChar(36)
+  consumedByTenantId String?   @map("consumed_by_tenant_id") @db.VarChar(36)
+  consumedAtBranchId String?   @map("consumed_at_branch_id") @db.VarChar(36)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+
+  user             User    @relation("QrTokenOwner", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  consumedByUser   User?   @relation("QrTokenConsumer", fields: [consumedByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  consumedByTenant Tenant? @relation("QrTokenTenant", fields: [consumedByTenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  consumedAtBranch Branch? @relation("QrTokenBranch", fields: [consumedAtBranchId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([userId, createdAt], map: "idx_qr_tokens_user_created")
+  @@index([expiresAt], map: "idx_qr_tokens_expires_at")
+  @@map("qr_tokens")
 }
 
 model TenantMember {

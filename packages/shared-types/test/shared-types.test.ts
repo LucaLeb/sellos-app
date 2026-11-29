@@ -1,11 +1,15 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
+  BRANCH_STATUSES,
   LOYALTY_PROGRAM_TYPES,
   SUBSCRIPTION_STATUSES,
   TENANT_ROLES,
+  TENANT_STATUSES,
+  type BranchStatus,
   type LoyaltyProgramType,
   type SubscriptionStatus,
   type TenantRole,
+  type TenantStatus,
 } from '../src/index.js';
 
 describe('@loyalty/shared-types', () => {
@@ -36,6 +40,22 @@ describe('@loyalty/shared-types', () => {
     expectTypeOf<SubscriptionStatus>().toEqualTypeOf<
       'trial' | 'pending' | 'active' | 'past_due' | 'paused' | 'cancelled'
     >();
+  });
+
+  it('exposes TENANT_STATUSES and matches TenantStatus union', () => {
+    expect(TENANT_STATUSES).toEqual(['PENDING', 'ACTIVE', 'SUSPENDED']);
+    const pending = 'PENDING' satisfies TenantStatus;
+    expect(TENANT_STATUSES).toContain(pending);
+    expectTypeOf<TenantStatus>().toEqualTypeOf<
+      'PENDING' | 'ACTIVE' | 'SUSPENDED'
+    >();
+  });
+
+  it('exposes BRANCH_STATUSES and matches BranchStatus union', () => {
+    expect(BRANCH_STATUSES).toEqual(['ACTIVE', 'INACTIVE']);
+    const inactive = 'INACTIVE' satisfies BranchStatus;
+    expect(BRANCH_STATUSES).toContain(inactive);
+    expectTypeOf<BranchStatus>().toEqualTypeOf<'ACTIVE' | 'INACTIVE'>();
   });
 
   it('exposes LOYALTY_PROGRAM_TYPES and matches LoyaltyProgramType union', () => {

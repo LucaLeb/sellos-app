@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizePhoneInput } from '../src/index.js';
+import { normalizePhoneInput, slugify } from '../src/index.js';
 
 describe('@loyalty/shared-utils: normalizePhoneInput', () => {
   it('removes spaces, hyphens, parentheses, and surrounding whitespace', () => {
@@ -20,5 +20,23 @@ describe('@loyalty/shared-utils: normalizePhoneInput', () => {
 
   it('does not strip non-formatting characters such as letters or +', () => {
     expect(normalizePhoneInput('+54 abc-123')).toBe('+54abc123');
+  });
+});
+
+describe('@loyalty/shared-utils: slugify', () => {
+  it('normalizes accents, casing, spaces, and punctuation', () => {
+    expect(slugify('Café del Sur')).toBe('cafe-del-sur');
+    expect(slugify('  Panadería   Norte!! ')).toBe('panaderia-norte');
+    expect(slugify('Súper Ñandú')).toBe('super-nandu');
+  });
+
+  it('removes leading/trailing dashes and collapses sequences', () => {
+    expect(slugify('--Mi Comercio__2026--')).toBe('mi-comercio-2026');
+  });
+
+  it('trims to maxLength and never leaves a trailing dash', () => {
+    expect(slugify('abcdefghij', 5)).toBe('abcde');
+    expect(slugify('ab cd ef', 4)).toBe('ab-c');
+    expect(slugify('...', 10)).toBe('');
   });
 });

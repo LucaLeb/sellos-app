@@ -2,7 +2,7 @@
 
 Plataforma multicomercio y multitenant de fidelización de clientes (sellos, puntos, niveles, cupones, recompensas y referidos) y publicidad local, diseñada inicialmente para comercios de **Caleta Olivia, Santa Cruz, Argentina**.
 
-> **Estado actual:** Etapa 1 (Fundamentos) implementada y verificada — Pasos 1, 2, 3, 5 y 6 completos. El Paso 4 (Docker Compose / Nginx) queda **diferido intencionalmente** para el despliegue/piloto (ver [ADR-0002](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)).
+> **Estado actual:** Etapa 1 (Fundamentos), Etapa 2 (Comercios) y Etapa 3 (Consumidores y QR) implementadas y verificadas. El Paso 4 de Etapa 1 (Docker Compose / Nginx) queda **diferido intencionalmente** para el despliegue/piloto (ver [ADR-0002](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)). Próximo paso: Etapa 4 (Fidelización).
 
 ## Arquitectura general
 
@@ -80,10 +80,33 @@ npm run prisma:migrate:status --workspace=@loyalty/api
 npm test --prefix tests/e2e   # suite E2E opaca por tiers 1-4
 ```
 
+## Roadmap de Etapa 2 (Comercios)
+
+- [x] **Esquema y migración:** estado `PENDING` de comercio, catálogo de categorías, perfil comercial, sucursales y horarios.
+- [x] **API de comercio:** perfil, sucursales con horarios y gestión de equipo con jerarquía OWNER/ADMIN/MANAGER/EMPLOYEE y aislamiento multitenant.
+- [x] **Alta y gobernanza:** alta autoservicio `PENDING`, aprobación/activación/suspensión y alta directa desde superadministración.
+- [x] **Paneles:** perfil, sucursales y equipo en el panel de comercio; listado y aprobación de comercios en superadmin.
+- [x] **Pruebas:** unitarias, e2e de API de comercios y E2E opaca existente sin regresiones.
+
+**Detalle:** [Plan de implementación — Etapa 2](docs/architecture/etapa-2-plan.md).
+
+## Roadmap de Etapa 3 (Consumidores y QR)
+
+- [x] **Perfil consumidor:** datos propios (nombre, nombre para mostrar, fecha de nacimiento, ciudad) y estado de teléfono verificado.
+- [x] **Verificación de teléfono:** el OTP exitoso registra `phone_verified_at`.
+- [x] **QR seguro:** token firmado con HMAC, TTL corto, nonce hasheado y uso único; el QR no contiene datos personales legibles.
+- [x] **Escaneo en comercio:** validación de firma/expiración/uso, sucursal del tenant y auditoría de aceptados/rechazados.
+- [x] **UI:** generación de QR real en `/mi-qr`, edición de perfil en `/perfil` y panel de escaneo en el panel de comercio.
+- [x] **Pruebas:** unitarias, e2e de API de consumidor/QR y E2E opaca sin regresiones.
+
+**Detalle:** [Plan de implementación — Etapa 3](docs/architecture/etapa-3-plan.md).
+
 ## Documentación técnica
 
 - [Contexto funcional y técnico](contexto_proyecto_saas_fidelizacion.md)
 - [Plan de implementación — Etapa 1](docs/architecture/etapa-1-plan.md)
+- [Plan de implementación — Etapa 2](docs/architecture/etapa-2-plan.md)
+- [Plan de implementación — Etapa 3](docs/architecture/etapa-3-plan.md)
 - [Guía de migraciones Prisma](docs/architecture/migraciones-prisma.md)
 - [ADR-0001: Monorepo y gestor de paquetes](docs/decisions/ADR-0001-monorepo-y-package-manager.md)
 - [ADR-0002: Diferimiento de Docker/Nginx en Etapa 1](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)

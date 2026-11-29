@@ -12,6 +12,21 @@ export const TENANT_ROLES = [
 export type TenantRole = (typeof TENANT_ROLES)[number];
 
 /**
+ * Estados posibles de un comercio (tenant).
+ * PENDING: alta solicitada, pendiente de aprobación de plataforma.
+ */
+export const TENANT_STATUSES = ['PENDING', 'ACTIVE', 'SUSPENDED'] as const;
+
+export type TenantStatus = (typeof TENANT_STATUSES)[number];
+
+/**
+ * Estados operativos de una sucursal. La desactivación es lógica (soft delete).
+ */
+export const BRANCH_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
+
+export type BranchStatus = (typeof BRANCH_STATUSES)[number];
+
+/**
  * Estados posibles de la suscripción de un comercio.
  */
 export const SUBSCRIPTION_STATUSES = [

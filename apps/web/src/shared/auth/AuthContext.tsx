@@ -7,7 +7,10 @@ import {
   type ReactNode,
 } from 'react';
 import { createAuthApi } from '../api/authApi';
+import { createConsumerApi, type ConsumerApi } from '../api/consumerApi';
 import { createHttpClient } from '../api/httpClient';
+import { createMerchantApi, type MerchantApi } from '../api/merchantApi';
+import { createPlatformApi, type PlatformApi } from '../api/platformApi';
 import type {
   AuthSessionResponse,
   AuthUser,
@@ -27,9 +30,18 @@ import {
 export interface AuthProviderProps {
   children: ReactNode;
   authApiOverride?: AuthApi;
+  consumerApiOverride?: ConsumerApi;
+  merchantApiOverride?: MerchantApi;
+  platformApiOverride?: PlatformApi;
 }
 
-export function AuthProvider({ children, authApiOverride }: AuthProviderProps) {
+export function AuthProvider({
+  children,
+  authApiOverride,
+  consumerApiOverride,
+  merchantApiOverride,
+  platformApiOverride,
+}: AuthProviderProps) {
   const initialTokens = useMemo(() => loadStoredSession(), []);
   const [tokens, setTokens] = useState<StoredSessionTokens | null>(initialTokens);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -104,6 +116,21 @@ export function AuthProvider({ children, authApiOverride }: AuthProviderProps) {
   const authApi = useMemo(
     () => authApiOverride ?? createAuthApi(authedClient),
     [authApiOverride, authedClient],
+  );
+
+  const consumerApi = useMemo(
+    () => consumerApiOverride ?? createConsumerApi(authedClient),
+    [consumerApiOverride, authedClient],
+  );
+
+  const merchantApi = useMemo(
+    () => merchantApiOverride ?? createMerchantApi(authedClient),
+    [merchantApiOverride, authedClient],
+  );
+
+  const platformApi = useMemo(
+    () => platformApiOverride ?? createPlatformApi(authedClient),
+    [platformApiOverride, authedClient],
   );
 
   const applyAuthSession = useCallback(
@@ -208,6 +235,9 @@ export function AuthProvider({ children, authApiOverride }: AuthProviderProps) {
       isAuthenticated: Boolean(tokens?.accessToken && user),
       isLoading,
       authApi,
+      consumerApi,
+      merchantApi,
+      platformApi,
       requestOtp,
       verifyOtp,
       loginWithPassword,
@@ -218,10 +248,13 @@ export function AuthProvider({ children, authApiOverride }: AuthProviderProps) {
     [
       authApi,
       clearSession,
+      consumerApi,
       isLoading,
       loginWithPassword,
       logout,
       memberships,
+      merchantApi,
+      platformApi,
       refreshProfile,
       requestOtp,
       tokens?.accessToken,

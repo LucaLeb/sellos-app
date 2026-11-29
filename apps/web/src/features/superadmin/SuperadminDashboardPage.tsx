@@ -4,6 +4,7 @@ import { ApiError } from '../../shared/api/httpClient';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { StagePlaceholderCard } from '../../shared/ui/StagePlaceholderCard';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
+import { PlatformTenantsPanel } from './PlatformTenantsPanel';
 import { SuperadminLoginForm } from './SuperadminLoginForm';
 
 const GOVERNANCE_MODULES = [
@@ -163,6 +164,8 @@ export function SuperadminDashboardPage() {
                 </p>
               )}
             </section>
+
+            {activeId === 'comercios' && <PlatformTenantsPanel />}
 
             <section className="grid gap-3 sm:grid-cols-2">
               {GOVERNANCE_MODULES.map((module) => (

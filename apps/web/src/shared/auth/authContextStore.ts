@@ -9,6 +9,9 @@ import type {
   TenantMembershipSummary,
 } from '../api/types';
 import type { createAuthApi } from '../api/authApi';
+import type { ConsumerApi } from '../api/consumerApi';
+import type { MerchantApi } from '../api/merchantApi';
+import type { PlatformApi } from '../api/platformApi';
 
 export type AuthApi = ReturnType<typeof createAuthApi>;
 
@@ -19,6 +22,9 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   authApi: AuthApi;
+  consumerApi: ConsumerApi;
+  merchantApi: MerchantApi;
+  platformApi: PlatformApi;
   requestOtp: (payload: OtpRequestDto) => Promise<OtpRequestResponse>;
   verifyOtp: (payload: OtpVerifyDto) => Promise<AuthSessionResponse>;
   loginWithPassword: (payload: PasswordLoginDto) => Promise<AuthSessionResponse>;

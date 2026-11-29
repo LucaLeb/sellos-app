@@ -267,7 +267,7 @@ export class AuthService {
           tenantMemberships: {
             include: {
               tenant: {
-                select: { id: true, slug: true },
+                select: { id: true, slug: true, status: true },
               },
             },
             orderBy: { createdAt: 'asc' },
@@ -306,13 +306,14 @@ export class AuthService {
               trimmedFullName && trimmedFullName.length > 0
                 ? trimmedFullName
                 : null,
+            phoneVerifiedAt: now,
             status: UserStatus.ACTIVE,
           },
           include: {
             tenantMemberships: {
               include: {
                 tenant: {
-                  select: { id: true, slug: true },
+                  select: { id: true, slug: true, status: true },
                 },
               },
               orderBy: { createdAt: 'asc' },
@@ -320,18 +321,26 @@ export class AuthService {
           },
         });
       } else if (
-        trimmedFullName &&
-        trimmedFullName.length > 0 &&
-        !user.fullName
+        (trimmedFullName &&
+          trimmedFullName.length > 0 &&
+          !user.fullName) ||
+        user.phoneVerifiedAt === null
       ) {
         user = await tx.user.update({
           where: { id: user.id },
-          data: { fullName: trimmedFullName },
+          data: {
+            phoneVerifiedAt: now,
+            ...(trimmedFullName &&
+            trimmedFullName.length > 0 &&
+            !user.fullName
+              ? { fullName: trimmedFullName }
+              : {}),
+          },
           include: {
             tenantMemberships: {
               include: {
                 tenant: {
-                  select: { id: true, slug: true },
+                  select: { id: true, slug: true, status: true },
                 },
               },
               orderBy: { createdAt: 'asc' },
@@ -414,6 +423,7 @@ export class AuthService {
       txResult.user.tenantMemberships.map((m) => ({
         tenantId: m.tenantId,
         tenantSlug: m.tenant.slug,
+        tenantStatus: m.tenant.status,
         role: m.role,
         status: m.status,
       }));
@@ -448,7 +458,7 @@ export class AuthService {
           tenantMemberships: {
             include: {
               tenant: {
-                select: { id: true, slug: true },
+                select: { id: true, slug: true, status: true },
               },
             },
             orderBy: { createdAt: 'asc' },
@@ -465,7 +475,7 @@ export class AuthService {
             tenantMemberships: {
               include: {
                 tenant: {
-                  select: { id: true, slug: true },
+                  select: { id: true, slug: true, status: true },
                 },
               },
               orderBy: { createdAt: 'asc' },
@@ -547,6 +557,7 @@ export class AuthService {
       (m) => ({
         tenantId: m.tenantId,
         tenantSlug: m.tenant.slug,
+        tenantStatus: m.tenant.status,
         role: m.role,
         status: m.status,
       }),
@@ -846,6 +857,7 @@ export class AuthService {
                 id: true,
                 slug: true,
                 name: true,
+                status: true,
               },
             },
           },
@@ -871,6 +883,7 @@ export class AuthService {
         tenantId: m.tenantId,
         tenantSlug: m.tenant.slug,
         tenantName: m.tenant.name,
+        tenantStatus: m.tenant.status,
         role: m.role,
         status: m.status,
       })),

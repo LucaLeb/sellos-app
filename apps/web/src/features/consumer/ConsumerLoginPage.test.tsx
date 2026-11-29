@@ -109,6 +109,23 @@ describe('ConsumerLoginPage', () => {
           }),
           { status: 200 },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            user: {
+              id: 'u-1',
+              phone: '+5492974123456',
+              email: null,
+              fullName: 'Lucía Pérez',
+              phoneVerified: true,
+              phoneVerifiedAt: '2026-11-28T00:00:00.000Z',
+              status: 'ACTIVE',
+            },
+            profile: null,
+          }),
+          { status: 200 },
+        ),
       );
 
     const user = userEvent.setup();
@@ -147,7 +164,7 @@ describe('ConsumerLoginPage', () => {
     expect(
       await screen.findByRole('heading', { name: /mi perfil/i }, { timeout: 5000 }),
     ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
     expect(fetchSpy.mock.calls[1]?.[1]).toMatchObject({
       body: JSON.stringify({
         phone: '+5492974123456',

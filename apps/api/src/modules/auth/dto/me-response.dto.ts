@@ -31,6 +31,9 @@ export class MeMembershipDto {
   tenantName!: string;
 
   @ApiProperty()
+  tenantStatus!: string;
+
+  @ApiProperty()
   role!: string;
 
   @ApiProperty()

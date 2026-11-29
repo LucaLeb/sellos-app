@@ -68,6 +68,9 @@ export class AuthMembershipDto {
   tenantSlug!: string;
 
   @ApiProperty()
+  tenantStatus!: string;
+
+  @ApiProperty()
   role!: string;
 
   @ApiProperty()
