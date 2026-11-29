@@ -3,6 +3,8 @@ import { ApiError } from '../../shared/api/httpClient';
 import type { ScanQrResult, TenantBranch } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
+import { MerchantLoyaltyActions } from './MerchantLoyaltyActions';
+import { MerchantPromotionActions } from './MerchantPromotionActions';
 
 const inputClass =
   'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
@@ -186,10 +188,26 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
             {result.branch && <span>Sucursal: {result.branch.name}</span>}
           </div>
           <p className="mt-3 rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-xs text-emerald-900">
-            La acreditación de sellos/puntos y el canje de recompensas se habilitarán en la
-            Etapa 4. Este escaneo ya quedó auditado y no puede reutilizarse.
+            Este escaneo ya quedó auditado y no puede reutilizarse. Acreditá sellos/puntos
+            o canjeá una recompensa en la sección de fidelización.
           </p>
         </section>
+      )}
+
+      {result && (
+        <>
+          <MerchantLoyaltyActions
+            tenantId={tenantId}
+            customerId={result.customer.id}
+            customerName={result.customer.displayName}
+            branchId={result.branch?.id ?? branchId}
+          />
+          <MerchantPromotionActions
+            tenantId={tenantId}
+            customerId={result.customer.id}
+            branchId={result.branch?.id ?? branchId}
+          />
+        </>
       )}
     </div>
   );

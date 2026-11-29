@@ -5,6 +5,7 @@ import { ApiError } from '../../shared/api/httpClient';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 import { ConsumerProfileForm } from './ConsumerProfileForm';
+import { ConsumerReferralPanel } from './ConsumerReferralPanel';
 
 export function ConsumerProfilePage() {
   const { isAuthenticated, isLoading, user, memberships, logout, refreshProfile } =
@@ -161,6 +162,8 @@ export function ConsumerProfilePage() {
             </section>
 
             <ConsumerProfileForm />
+
+            <ConsumerReferralPanel />
 
             <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
               <h2 className="text-sm font-semibold text-slate-900">

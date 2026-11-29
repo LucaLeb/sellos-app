@@ -66,6 +66,13 @@ describe('ConsumerProfilePage', () => {
           );
         }
 
+        if (url.includes('/consumer/referral')) {
+          return new Response(
+            JSON.stringify({ code: 'ABC123DEF4', referrals: [] }),
+            { status: 200 },
+          );
+        }
+
         if (url.includes('/auth/logout')) {
           return new Response(JSON.stringify({ revoked: true }), {
             status: 200,

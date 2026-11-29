@@ -1,5 +1,6 @@
 import type {
   BranchStatus,
+  LoyaltyProgramType,
   TenantRole,
   TenantStatus,
 } from '@loyalty/shared-types';
@@ -303,6 +304,296 @@ export interface ScanQrResult {
   tenantId: string;
   branch: { id: string; name: string } | null;
   consumedAt: string;
+}
+
+export interface LoyaltyProgram {
+  id: string;
+  tenantId: string;
+  name: string;
+  description: string | null;
+  type: LoyaltyProgramType;
+  status: 'ACTIVE' | 'INACTIVE';
+  stampsRequired: number | null;
+  pointsPerUnit: number | null;
+  minPurchaseAmount: number | null;
+  createdAt: string;
+}
+
+export interface LoyaltyReward {
+  id: string;
+  tenantId: string;
+  programId: string;
+  name: string;
+  description: string | null;
+  costStamps: number | null;
+  costPoints: number | null;
+  stock: number | null;
+  status: 'ACTIVE' | 'INACTIVE';
+}
+
+export interface LoyaltyAccount {
+  id: string;
+  tenantId: string;
+  programId: string;
+  userId: string;
+  stampsBalance: number;
+  pointsBalance: number;
+  lifetimeStamps: number;
+  lifetimePoints: number;
+  updatedAt: string;
+}
+
+export interface LoyaltyTier {
+  id: string;
+  tenantId: string;
+  programId: string;
+  name: string;
+  minPoints: number;
+  minStamps: number;
+  benefits: string | null;
+  sortOrder: number;
+}
+
+export interface CreateLoyaltyTierInput {
+  name: string;
+  minPoints?: number;
+  minStamps?: number;
+  benefits?: string;
+  sortOrder?: number;
+}
+
+export interface UpdateLoyaltyTierInput {
+  name?: string;
+  minPoints?: number;
+  minStamps?: number;
+  benefits?: string | null;
+  sortOrder?: number;
+}
+
+export type PromotionType =
+  | 'PERCENTAGE'
+  | 'FIXED_AMOUNT'
+  | 'TWO_FOR_ONE'
+  | 'PRODUCT';
+
+export type PromotionStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface Promotion {
+  id: string;
+  tenantId: string;
+  name: string;
+  description: string | null;
+  type: PromotionType;
+  code: string | null;
+  value: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  maxTotalRedemptions: number | null;
+  maxPerUser: number;
+  minPurchaseAmount: number | null;
+  conditions: string | null;
+  status: PromotionStatus;
+  redemptionCount?: number;
+}
+
+export interface ConsumerPromotion extends Promotion {
+  tenantName: string;
+  tenantSlug: string;
+}
+
+export interface PromotionRedemption {
+  id: string;
+  tenantId: string;
+  promotionId: string;
+  userId: string;
+  branchId: string | null;
+  actorUserId: string | null;
+  slot: number;
+  userSlot: number;
+  purchaseAmount: number | null;
+  valueApplied: number | null;
+  createdAt: string;
+  promotionName?: string;
+  customerName?: string;
+  branchName?: string | null;
+}
+
+export interface PromotionRedeemResponse {
+  promotion: Promotion;
+  redemption: PromotionRedemption;
+  remainingTotal: number | null;
+  remainingPerUser: number | null;
+}
+
+export interface CreatePromotionInput {
+  name: string;
+  description?: string;
+  type: PromotionType;
+  code?: string;
+  value?: number;
+  startsAt?: string;
+  endsAt?: string;
+  maxTotalRedemptions?: number;
+  maxPerUser?: number;
+  minPurchaseAmount?: number;
+  conditions?: string;
+  status?: PromotionStatus;
+}
+
+export type UpdatePromotionInput = Partial<CreatePromotionInput>;
+
+export interface RedeemPromotionInput {
+  promotionId?: string;
+  code?: string;
+  userId: string;
+  branchId: string;
+  purchaseAmount?: number;
+  idempotencyKey: string;
+  note?: string;
+}
+
+export interface Referral {
+  id: string;
+  status: 'PENDING' | 'QUALIFIED' | 'CANCELLED';
+  qualifiedAt: string | null;
+  createdAt: string;
+  inviteeName: string;
+}
+
+export interface ReferralOverview {
+  code: string;
+  referrals: Referral[];
+}
+
+export interface LoyaltyTransaction {
+  id: string;
+  tenantId: string;
+  programId: string;
+  userId: string;
+  branchId: string | null;
+  actorUserId: string | null;
+  rewardId: string | null;
+  type: string;
+  source: string;
+  stampsDelta: number;
+  pointsDelta: number;
+  purchaseAmount: number | null;
+  stampsBalanceAfter: number;
+  pointsBalanceAfter: number;
+  reason: string | null;
+  createdAt: string;
+  programName?: string;
+  rewardName?: string | null;
+  branchName?: string | null;
+  customerName?: string | null;
+}
+
+export interface CreateLoyaltyProgramInput {
+  name: string;
+  description?: string;
+  type: LoyaltyProgramType;
+  stampsRequired?: number;
+  pointsPerUnit?: number;
+  minPurchaseAmount?: number;
+}
+
+export interface UpdateLoyaltyProgramInput {
+  name?: string;
+  description?: string | null;
+  status?: 'ACTIVE' | 'INACTIVE';
+  stampsRequired?: number;
+  pointsPerUnit?: number;
+  minPurchaseAmount?: number | null;
+}
+
+export interface CreateRewardInput {
+  name: string;
+  description?: string;
+  costStamps?: number;
+  costPoints?: number;
+  stock?: number;
+}
+
+export interface UpdateRewardInput {
+  name?: string;
+  description?: string | null;
+  costStamps?: number;
+  costPoints?: number;
+  stock?: number | null;
+  status?: 'ACTIVE' | 'INACTIVE';
+}
+
+export interface EarnLoyaltyInput {
+  programId: string;
+  userId: string;
+  branchId: string;
+  quantity?: number;
+  purchaseAmount?: number;
+  idempotencyKey: string;
+  note?: string;
+}
+
+export interface RedeemLoyaltyInput {
+  programId: string;
+  userId: string;
+  rewardId: string;
+  branchId: string;
+  idempotencyKey: string;
+  note?: string;
+}
+
+export interface LoyaltyEarnResponse {
+  program: LoyaltyProgram;
+  account: LoyaltyAccount;
+  transaction: LoyaltyTransaction;
+  rewardAvailable: boolean;
+}
+
+export interface LoyaltyRedeemResponse {
+  program: LoyaltyProgram;
+  reward: LoyaltyReward;
+  account: LoyaltyAccount;
+  transaction: LoyaltyTransaction;
+}
+
+export interface ConsumerLoyaltyAccount {
+  account: LoyaltyAccount;
+  program: LoyaltyProgram;
+  tenant: { id: string; name: string; slug: string };
+  rewards: LoyaltyReward[];
+  tier: LoyaltyTier | null;
+  nextTier: LoyaltyTier | null;
+  tierProgress: number | null;
+}
+
+export interface MerchantCustomerLoyalty {
+  user: {
+    id: string;
+    fullName: string | null;
+    email: string | null;
+    phone: string | null;
+    displayName: string | null;
+  };
+  programs: Array<{
+    program: LoyaltyProgram;
+    account: LoyaltyAccount | null;
+    rewards: LoyaltyReward[];
+    tier: LoyaltyTier | null;
+    nextTier: LoyaltyTier | null;
+    tierProgress: number | null;
+  }>;
+}
+
+export interface MerchantCustomerAccount {
+  account: LoyaltyAccount;
+  program: { id: string; name: string; type: LoyaltyProgramType };
+  user: {
+    id: string;
+    fullName: string | null;
+    email: string | null;
+    phone: string | null;
+    displayName: string | null;
+  };
 }
 
 export interface PlatformTenantListItem {

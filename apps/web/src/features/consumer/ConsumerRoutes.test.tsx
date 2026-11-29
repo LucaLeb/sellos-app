@@ -70,10 +70,12 @@ describe('ConsumerRoutes', () => {
     expect(screen.getByText(/etapa 2 y etapa 6/i)).toBeInTheDocument();
   });
 
-  it('muestra límites honestos de Etapa 1 en /tarjetas y /mi-qr sin datos falsos', () => {
+  it('muestra estados honestos de /tarjetas y /mi-qr sin datos falsos', () => {
     renderRoute('/tarjetas');
     expect(screen.getByRole('heading', { name: /mis tarjetas/i })).toBeInTheDocument();
-    expect(screen.getByText(/etapa 4/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /iniciá sesión para vincular tus tarjetas/i }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/sellos acumulados/i)).not.toBeInTheDocument();
 
     renderRoute('/mi-qr');

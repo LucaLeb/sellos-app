@@ -1,8 +1,26 @@
 import { defaultHttpClient, type HttpClient } from './httpClient';
 import type {
   CreateBranchInput,
+  CreateLoyaltyProgramInput,
+  CreateLoyaltyTierInput,
+  CreatePromotionInput,
+  CreateRewardInput,
   CreateTenantMemberInput,
+  EarnLoyaltyInput,
+  LoyaltyEarnResponse,
+  LoyaltyProgram,
+  LoyaltyRedeemResponse,
+  LoyaltyReward,
+  LoyaltyTier,
+  LoyaltyTransaction,
+  MerchantCustomerAccount,
+  MerchantCustomerLoyalty,
   MerchantProfileResponse,
+  Promotion,
+  PromotionRedeemResponse,
+  PromotionRedemption,
+  RedeemLoyaltyInput,
+  RedeemPromotionInput,
   RegisterTenantInput,
   RegisterTenantResponse,
   ScanQrInput,
@@ -11,7 +29,11 @@ import type {
   TenantCategorySummary,
   TenantMember,
   UpdateBranchInput,
+  UpdateLoyaltyProgramInput,
+  UpdateLoyaltyTierInput,
   UpdateMerchantProfileInput,
+  UpdatePromotionInput,
+  UpdateRewardInput,
   UpdateTenantMemberInput,
 } from './types';
 
@@ -104,6 +126,191 @@ export function createMerchantApi(client: HttpClient = defaultHttpClient) {
       return client.request<TenantMember>(
         tenantPath(tenantId, `/members/${encodeURIComponent(memberId)}`),
         { method: 'DELETE' },
+      );
+    },
+
+    listLoyaltyPrograms(tenantId: string): Promise<LoyaltyProgram[]> {
+      return client.request<LoyaltyProgram[]>(tenantPath(tenantId, '/loyalty/programs'));
+    },
+
+    createLoyaltyProgram(
+      tenantId: string,
+      payload: CreateLoyaltyProgramInput,
+    ): Promise<LoyaltyProgram> {
+      return client.request<LoyaltyProgram>(tenantPath(tenantId, '/loyalty/programs'), {
+        method: 'POST',
+        body: payload,
+      });
+    },
+
+    updateLoyaltyProgram(
+      tenantId: string,
+      programId: string,
+      payload: UpdateLoyaltyProgramInput,
+    ): Promise<LoyaltyProgram> {
+      return client.request<LoyaltyProgram>(
+        tenantPath(tenantId, `/loyalty/programs/${encodeURIComponent(programId)}`),
+        { method: 'PATCH', body: payload },
+      );
+    },
+
+    listRewards(tenantId: string, programId: string): Promise<LoyaltyReward[]> {
+      return client.request<LoyaltyReward[]>(
+        tenantPath(tenantId, `/loyalty/programs/${encodeURIComponent(programId)}/rewards`),
+      );
+    },
+
+    createReward(
+      tenantId: string,
+      programId: string,
+      payload: CreateRewardInput,
+    ): Promise<LoyaltyReward> {
+      return client.request<LoyaltyReward>(
+        tenantPath(tenantId, `/loyalty/programs/${encodeURIComponent(programId)}/rewards`),
+        { method: 'POST', body: payload },
+      );
+    },
+
+    updateReward(
+      tenantId: string,
+      programId: string,
+      rewardId: string,
+      payload: UpdateRewardInput,
+    ): Promise<LoyaltyReward> {
+      return client.request<LoyaltyReward>(
+        tenantPath(
+          tenantId,
+          `/loyalty/programs/${encodeURIComponent(programId)}/rewards/${encodeURIComponent(rewardId)}`,
+        ),
+        { method: 'PATCH', body: payload },
+      );
+    },
+
+    earnLoyalty(tenantId: string, payload: EarnLoyaltyInput): Promise<LoyaltyEarnResponse> {
+      return client.request<LoyaltyEarnResponse>(tenantPath(tenantId, '/loyalty/earn'), {
+        method: 'POST',
+        body: payload,
+      });
+    },
+
+    redeemLoyalty(
+      tenantId: string,
+      payload: RedeemLoyaltyInput,
+    ): Promise<LoyaltyRedeemResponse> {
+      return client.request<LoyaltyRedeemResponse>(
+        tenantPath(tenantId, '/loyalty/redeem'),
+        { method: 'POST', body: payload },
+      );
+    },
+
+    getCustomerLoyalty(
+      tenantId: string,
+      userId: string,
+    ): Promise<MerchantCustomerLoyalty> {
+      return client.request<MerchantCustomerLoyalty>(
+        tenantPath(tenantId, `/loyalty/customers/${encodeURIComponent(userId)}`),
+      );
+    },
+
+    listLoyaltyCustomers(
+      tenantId: string,
+      programId?: string,
+    ): Promise<MerchantCustomerAccount[]> {
+      const query = programId ? `?programId=${encodeURIComponent(programId)}` : '';
+      return client.request<MerchantCustomerAccount[]>(
+        tenantPath(tenantId, `/loyalty/customers${query}`),
+      );
+    },
+
+    listLoyaltyTransactions(
+      tenantId: string,
+      filters: { programId?: string; userId?: string } = {},
+    ): Promise<LoyaltyTransaction[]> {
+      const params = new URLSearchParams();
+      if (filters.programId) params.set('programId', filters.programId);
+      if (filters.userId) params.set('userId', filters.userId);
+      const serialized = params.toString();
+      return client.request<LoyaltyTransaction[]>(
+        tenantPath(tenantId, `/loyalty/transactions${serialized ? `?${serialized}` : ''}`),
+      );
+    },
+
+    listTiers(tenantId: string, programId: string): Promise<LoyaltyTier[]> {
+      return client.request<LoyaltyTier[]>(
+        tenantPath(tenantId, `/loyalty/programs/${encodeURIComponent(programId)}/tiers`),
+      );
+    },
+
+    createTier(
+      tenantId: string,
+      programId: string,
+      payload: CreateLoyaltyTierInput,
+    ): Promise<LoyaltyTier> {
+      return client.request<LoyaltyTier>(
+        tenantPath(tenantId, `/loyalty/programs/${encodeURIComponent(programId)}/tiers`),
+        { method: 'POST', body: payload },
+      );
+    },
+
+    updateTier(
+      tenantId: string,
+      programId: string,
+      tierId: string,
+      payload: UpdateLoyaltyTierInput,
+    ): Promise<LoyaltyTier> {
+      return client.request<LoyaltyTier>(
+        tenantPath(
+          tenantId,
+          `/loyalty/programs/${encodeURIComponent(programId)}/tiers/${encodeURIComponent(tierId)}`,
+        ),
+        { method: 'PATCH', body: payload },
+      );
+    },
+
+    listPromotions(tenantId: string): Promise<Promotion[]> {
+      return client.request<Promotion[]>(tenantPath(tenantId, '/promotions'));
+    },
+
+    createPromotion(
+      tenantId: string,
+      payload: CreatePromotionInput,
+    ): Promise<Promotion> {
+      return client.request<Promotion>(tenantPath(tenantId, '/promotions'), {
+        method: 'POST',
+        body: payload,
+      });
+    },
+
+    updatePromotion(
+      tenantId: string,
+      promotionId: string,
+      payload: UpdatePromotionInput,
+    ): Promise<Promotion> {
+      return client.request<Promotion>(
+        tenantPath(tenantId, `/promotions/${encodeURIComponent(promotionId)}`),
+        { method: 'PATCH', body: payload },
+      );
+    },
+
+    redeemPromotion(
+      tenantId: string,
+      payload: RedeemPromotionInput,
+    ): Promise<PromotionRedeemResponse> {
+      return client.request<PromotionRedeemResponse>(
+        tenantPath(tenantId, '/promotions/redeem'),
+        { method: 'POST', body: payload },
+      );
+    },
+
+    listPromotionRedemptions(
+      tenantId: string,
+      promotionId?: string,
+    ): Promise<PromotionRedemption[]> {
+      const query = promotionId
+        ? `?promotionId=${encodeURIComponent(promotionId)}`
+        : '';
+      return client.request<PromotionRedemption[]>(
+        tenantPath(tenantId, `/promotions/redemptions${query}`),
       );
     },
 

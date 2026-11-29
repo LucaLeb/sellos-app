@@ -4,9 +4,12 @@ import { ApiError } from '../../shared/api/httpClient';
 import { useAuth } from '../../shared/auth/authContextStore';
 import { StagePlaceholderCard } from '../../shared/ui/StagePlaceholderCard';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
+import { LoyaltyProgramsPanel } from './LoyaltyProgramsPanel';
 import { MerchantBranchesPanel } from './MerchantBranchesPanel';
+import { MerchantCustomersPanel } from './MerchantCustomersPanel';
 import { MerchantLoginForm } from './MerchantLoginForm';
 import { MerchantProfilePanel } from './MerchantProfilePanel';
+import { MerchantPromotionsPanel } from './MerchantPromotionsPanel';
 import { MerchantQrScanPanel } from './MerchantQrScanPanel';
 import { MerchantRegistrationForm } from './MerchantRegistrationForm';
 import { MerchantTeamPanel } from './MerchantTeamPanel';
@@ -109,6 +112,12 @@ export function MerchantDashboardPage() {
     switch (effectiveSectionId) {
       case 'operacion-qr':
         return <MerchantQrScanPanel tenantId={activeMembership.tenantId} />;
+      case 'programas':
+        return <LoyaltyProgramsPanel tenantId={activeMembership.tenantId} />;
+      case 'clientes':
+        return <MerchantCustomersPanel tenantId={activeMembership.tenantId} />;
+      case 'promociones':
+        return <MerchantPromotionsPanel tenantId={activeMembership.tenantId} />;
       case 'perfil-comercio':
         return <MerchantProfilePanel tenantId={activeMembership.tenantId} />;
       case 'sucursales':

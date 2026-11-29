@@ -2,7 +2,7 @@
 
 Plataforma multicomercio y multitenant de fidelización de clientes (sellos, puntos, niveles, cupones, recompensas y referidos) y publicidad local, diseñada inicialmente para comercios de **Caleta Olivia, Santa Cruz, Argentina**.
 
-> **Estado actual:** Etapa 1 (Fundamentos), Etapa 2 (Comercios) y Etapa 3 (Consumidores y QR) implementadas y verificadas. El Paso 4 de Etapa 1 (Docker Compose / Nginx) queda **diferido intencionalmente** para el despliegue/piloto (ver [ADR-0002](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)). Próximo paso: Etapa 4 (Fidelización).
+> **Estado actual:** Etapas 1 a 5 implementadas y verificadas (fundamentos, comercios, consumidores/QR, fidelización y promociones/niveles/referidos). El Paso 4 de Etapa 1 (Docker Compose / Nginx) queda **diferido intencionalmente** para el despliegue/piloto (ver [ADR-0002](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)). Próximo paso: Etapa 6 (PWA pública y directorio).
 
 ## Arquitectura general
 
@@ -101,12 +101,37 @@ npm test --prefix tests/e2e   # suite E2E opaca por tiers 1-4
 
 **Detalle:** [Plan de implementación — Etapa 3](docs/architecture/etapa-3-plan.md).
 
+## Roadmap de Etapa 4 (Fidelización)
+
+- [x] **Programas:** sellos (meta configurable) y puntos (tasa por importe y compra mínima).
+- [x] **Recompensas:** costo en sellos/puntos, stock opcional y activación por comercio.
+- [x] **Cuentas y movimientos:** saldos por consumidor/programa, transacciones inmutables con saldos resultantes y auditoría.
+- [x] **Acreditación:** sellos por cantidad y puntos calculados por importe, con idempotencia y control optimista de concurrencia.
+- [x] **Canjes:** validación de saldo, stock y programa, con idempotencia y movimiento negativo registrado.
+- [x] **UI:** tarjetas e historial del consumidor; programas, clientes y acreditación/canje en el panel de comercio.
+- [x] **Pruebas:** unitarias, e2e de API de fidelización y E2E opaca sin regresiones.
+
+**Detalle:** [Plan de implementación — Etapa 4](docs/architecture/etapa-4-plan.md).
+
+## Roadmap de Etapa 5 (Promociones, niveles y referidos)
+
+- [x] **Promociones/cupones:** porcentaje, importe fijo, 2x1 y producto, con código, vigencia, compra mínima y límites.
+- [x] **Canjes:** idempotencia, límites totales/por consumidor con control de concurrencia y auditoría.
+- [x] **Niveles:** umbrales por puntos/sellos, beneficios, contadores de por vida y nivel actual en tarjetas.
+- [x] **Referidos:** código único, aplicación, bloqueo de autorreferidos/duplicados y calificación con la primera acreditación.
+- [x] **UI:** promociones y canjes en comercio; niveles y promociones en tarjetas; referidos en perfil.
+- [x] **Pruebas:** unitarias, e2e de API de Etapa 5 y E2E opaca sin regresiones.
+
+**Detalle:** [Plan de implementación — Etapa 5](docs/architecture/etapa-5-plan.md).
+
 ## Documentación técnica
 
 - [Contexto funcional y técnico](contexto_proyecto_saas_fidelizacion.md)
 - [Plan de implementación — Etapa 1](docs/architecture/etapa-1-plan.md)
 - [Plan de implementación — Etapa 2](docs/architecture/etapa-2-plan.md)
 - [Plan de implementación — Etapa 3](docs/architecture/etapa-3-plan.md)
+- [Plan de implementación — Etapa 4](docs/architecture/etapa-4-plan.md)
+- [Plan de implementación — Etapa 5](docs/architecture/etapa-5-plan.md)
 - [Guía de migraciones Prisma](docs/architecture/migraciones-prisma.md)
 - [ADR-0001: Monorepo y gestor de paquetes](docs/decisions/ADR-0001-monorepo-y-package-manager.md)
 - [ADR-0002: Diferimiento de Docker/Nginx en Etapa 1](docs/decisions/ADR-0002-diferimiento-docker-nginx.md)

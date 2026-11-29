@@ -126,6 +126,12 @@ describe('ConsumerLoginPage', () => {
           }),
           { status: 200 },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ code: 'ABC123DEF4', referrals: [] }),
+          { status: 200 },
+        ),
       );
 
     const user = userEvent.setup();
@@ -164,7 +170,7 @@ describe('ConsumerLoginPage', () => {
     expect(
       await screen.findByRole('heading', { name: /mi perfil/i }, { timeout: 5000 }),
     ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
     expect(fetchSpy.mock.calls[1]?.[1]).toMatchObject({
       body: JSON.stringify({
         phone: '+5492974123456',

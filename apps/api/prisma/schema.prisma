@@ -46,12 +46,59 @@ enum ConsentScope {
   MARKETING
 }
 
+enum LoyaltyProgramType {
+  STAMPS
+  POINTS
+}
+
+enum LoyaltyProgramStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RewardStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum LoyaltyTransactionType {
+  STAMP_EARN
+  POINT_EARN
+  REWARD_REDEEM
+  ADJUSTMENT
+}
+
+enum LoyaltyTransactionSource {
+  QR_SCAN
+  MANUAL
+  REVERSAL
+}
+
+enum PromotionType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  TWO_FOR_ONE
+  PRODUCT
+}
+
+enum PromotionStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ReferralStatus {
+  PENDING
+  QUALIFIED
+  CANCELLED
+}
+
 model User {
   id              String     @id @default(uuid()) @db.VarChar(36)
   phone           String?    @unique(map: "uq_users_phone") @db.VarChar(20)
   email           String?    @unique(map: "uq_users_email") @db.VarChar(255)
   passwordHash    String?    @map("password_hash") @db.VarChar(255)
   fullName        String?    @map("full_name") @db.VarChar(150)
+  referralCode    String?    @unique(map: "uq_users_referral_code") @map("referral_code") @db.VarChar(16)
   isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
   phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.DateTime(3)
   status          UserStatus @default(ACTIVE)
@@ -66,6 +113,13 @@ model User {
   customerProfile   CustomerProfile?
   qrTokens          QrToken[]      @relation("QrTokenOwner")
   consumedQrTokens  QrToken[]      @relation("QrTokenConsumer")
+  loyaltyAccounts   LoyaltyAccount[]
+  loyaltyTransactions LoyaltyTransaction[] @relation("LoyaltyTransactionUser")
+  loyaltyActorTransactions LoyaltyTransaction[] @relation("LoyaltyTransactionActor")
+  promotionRedemptions PromotionRedemption[] @relation("PromotionRedemptionUser")
+  promotionRedemptionsAsActor PromotionRedemption[] @relation("PromotionRedemptionActor")
+  referralsMade     Referral[] @relation("ReferralInviter")
+  referralsReceived Referral[] @relation("ReferralInvitee")
 
   @@index([status], map: "idx_users_status")
   @@map("users")
@@ -84,6 +138,13 @@ model Tenant {
   profile   MerchantProfile?
   branches  Branch[]
   qrTokens  QrToken[]      @relation("QrTokenTenant")
+  loyaltyPrograms LoyaltyProgram[]
+  rewards         Reward[]
+  loyaltyAccounts LoyaltyAccount[]
+  loyaltyTransactions LoyaltyTransaction[]
+  promotions      Promotion[]
+  promotionRedemptions PromotionRedemption[]
+  loyaltyTiers    LoyaltyTier[]
 
   @@index([status], map: "idx_tenants_status")
   @@map("tenants")
@@ -142,6 +203,8 @@ model Branch {
   tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   businessHours BusinessHour[]
   qrTokens      QrToken[]      @relation("QrTokenBranch")
+  loyaltyTransactions LoyaltyTransaction[]
+  promotionRedemptions PromotionRedemption[]
 
   @@index([tenantId, status], map: "idx_branches_tenant_status")
   @@map("branches")
@@ -296,4 +359,196 @@ model AuditLog {
   @@index([action, createdAt], map: "idx_audit_logs_action_created")
   @@index([createdAt], map: "idx_audit_logs_created_at")
   @@map("audit_logs")
+}
+
+model LoyaltyProgram {
+  id                 String               @id @default(uuid()) @db.VarChar(36)
+  tenantId           String               @map("tenant_id") @db.VarChar(36)
+  name               String               @db.VarChar(150)
+  description        String?              @db.VarChar(500)
+  type               LoyaltyProgramType
+  status             LoyaltyProgramStatus @default(ACTIVE)
+  stampsRequired     Int?                 @map("stamps_required")
+  pointsPerUnit      Decimal?             @map("points_per_unit") @db.Decimal(10, 4)
+  minPurchaseAmount  Decimal?             @map("min_purchase_amount") @db.Decimal(12, 2)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime             @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rewards      Reward[]
+  accounts     LoyaltyAccount[]
+  transactions LoyaltyTransaction[]
+  tiers        LoyaltyTier[]
+
+  @@index([tenantId, status], map: "idx_loyalty_programs_tenant_status")
+  @@map("loyalty_programs")
+}
+
+model Reward {
+  id          String       @id @default(uuid()) @db.VarChar(36)
+  tenantId    String       @map("tenant_id") @db.VarChar(36)
+  programId   String       @map("program_id") @db.VarChar(36)
+  name        String       @db.VarChar(150)
+  description String?      @db.VarChar(500)
+  costStamps  Int?         @map("cost_stamps")
+  costPoints  Int?         @map("cost_points")
+  stock       Int?
+  status      RewardStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  program      LoyaltyProgram      @relation(fields: [programId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  transactions LoyaltyTransaction[]
+
+  @@index([tenantId, programId, status], map: "idx_rewards_tenant_program_status")
+  @@map("rewards")
+}
+
+model LoyaltyAccount {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  tenantId       String   @map("tenant_id") @db.VarChar(36)
+  programId      String   @map("program_id") @db.VarChar(36)
+  userId         String   @map("user_id") @db.VarChar(36)
+  stampsBalance   Int      @default(0) @map("stamps_balance")
+  pointsBalance   Int      @default(0) @map("points_balance")
+  lifetimeStamps  Int      @default(0) @map("lifetime_stamps")
+  lifetimePoints  Int      @default(0) @map("lifetime_points")
+  version         Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  program      LoyaltyProgram      @relation(fields: [programId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  transactions LoyaltyTransaction[]
+
+  @@unique([programId, userId], map: "uq_loyalty_accounts_program_user")
+  @@index([tenantId, userId], map: "idx_loyalty_accounts_tenant_user")
+  @@map("loyalty_accounts")
+}
+
+model LoyaltyTransaction {
+  id                  String                   @id @default(uuid()) @db.VarChar(36)
+  tenantId            String                   @map("tenant_id") @db.VarChar(36)
+  programId           String                   @map("program_id") @db.VarChar(36)
+  accountId           String                   @map("account_id") @db.VarChar(36)
+  userId              String                   @map("user_id") @db.VarChar(36)
+  branchId            String?                  @map("branch_id") @db.VarChar(36)
+  actorUserId         String?                  @map("actor_user_id") @db.VarChar(36)
+  rewardId            String?                  @map("reward_id") @db.VarChar(36)
+  type                LoyaltyTransactionType
+  source              LoyaltyTransactionSource @default(MANUAL)
+  stampsDelta         Int                      @default(0) @map("stamps_delta")
+  pointsDelta         Int                      @default(0) @map("points_delta")
+  purchaseAmount      Decimal?                 @map("purchase_amount") @db.Decimal(12, 2)
+  stampsBalanceAfter  Int                      @map("stamps_balance_after")
+  pointsBalanceAfter  Int                      @map("points_balance_after")
+  idempotencyKey      String?                  @map("idempotency_key") @db.VarChar(128)
+  reason              String?                  @db.VarChar(255)
+  metadata            Json?
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.DateTime(3)
+
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  program      LoyaltyProgram @relation(fields: [programId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  account      LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         User           @relation("LoyaltyTransactionUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  actor        User?          @relation("LoyaltyTransactionActor", fields: [actorUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  branch       Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  reward       Reward?        @relation(fields: [rewardId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([tenantId, idempotencyKey], map: "uq_loyalty_transactions_tenant_idempotency")
+  @@index([tenantId, userId, createdAt], map: "idx_loyalty_transactions_tenant_user_created")
+  @@index([tenantId, programId, createdAt], map: "idx_loyalty_transactions_tenant_program_created")
+  @@map("loyalty_transactions")
+}
+
+model Promotion {
+  id                  String          @id @default(uuid()) @db.VarChar(36)
+  tenantId            String          @map("tenant_id") @db.VarChar(36)
+  name                String          @db.VarChar(150)
+  description         String?         @db.VarChar(500)
+  type                PromotionType
+  code                String?         @db.VarChar(40)
+  value               Decimal?        @db.Decimal(12, 2)
+  startsAt            DateTime?       @map("starts_at") @db.DateTime(3)
+  endsAt              DateTime?       @map("ends_at") @db.DateTime(3)
+  maxTotalRedemptions Int?            @map("max_total_redemptions")
+  maxPerUser          Int             @default(1) @map("max_per_user")
+  minPurchaseAmount   Decimal?        @map("min_purchase_amount") @db.Decimal(12, 2)
+  conditions          String?         @db.VarChar(500)
+  status              PromotionStatus @default(ACTIVE)
+  createdAt           DateTime        @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt           DateTime        @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  redemptions PromotionRedemption[]
+
+  @@unique([tenantId, code], map: "uq_promotions_tenant_code")
+  @@index([tenantId, status], map: "idx_promotions_tenant_status")
+  @@map("promotions")
+}
+
+model PromotionRedemption {
+  id              String    @id @default(uuid()) @db.VarChar(36)
+  tenantId        String    @map("tenant_id") @db.VarChar(36)
+  promotionId     String    @map("promotion_id") @db.VarChar(36)
+  userId          String    @map("user_id") @db.VarChar(36)
+  branchId        String?   @map("branch_id") @db.VarChar(36)
+  actorUserId     String?   @map("actor_user_id") @db.VarChar(36)
+  slot            Int
+  userSlot        Int       @map("user_slot")
+  purchaseAmount  Decimal?  @map("purchase_amount") @db.Decimal(12, 2)
+  valueApplied    Decimal?  @map("value_applied") @db.Decimal(12, 2)
+  idempotencyKey  String    @map("idempotency_key") @db.VarChar(128)
+  note            String?   @db.VarChar(255)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user      User      @relation("PromotionRedemptionUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  actor     User?     @relation("PromotionRedemptionActor", fields: [actorUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  branch    Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([promotionId, slot], map: "uq_promotion_redemptions_promotion_slot")
+  @@unique([promotionId, userId, userSlot], map: "uq_promotion_redemptions_promotion_user_slot")
+  @@unique([tenantId, idempotencyKey], map: "uq_promotion_redemptions_tenant_idempotency")
+  @@index([tenantId, userId, createdAt], map: "idx_promotion_redemptions_tenant_user_created")
+  @@map("promotion_redemptions")
+}
+
+model LoyaltyTier {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  tenantId   String   @map("tenant_id") @db.VarChar(36)
+  programId  String   @map("program_id") @db.VarChar(36)
+  name       String   @db.VarChar(100)
+  minPoints  Int      @default(0) @map("min_points")
+  minStamps  Int      @default(0) @map("min_stamps")
+  benefits   String?  @db.VarChar(500)
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  program LoyaltyProgram @relation(fields: [programId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([programId, name], map: "uq_loyalty_tiers_program_name")
+  @@index([tenantId, programId, sortOrder], map: "idx_loyalty_tiers_tenant_program_sort")
+  @@map("loyalty_tiers")
+}
+
+model Referral {
+  id            String         @id @default(uuid()) @db.VarChar(36)
+  inviterUserId String         @map("inviter_user_id") @db.VarChar(36)
+  inviteeUserId String         @map("invitee_user_id") @db.VarChar(36)
+  status        ReferralStatus @default(PENDING)
+  qualifiedAt   DateTime?      @map("qualified_at") @db.DateTime(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.DateTime(3)
+
+  inviter User @relation("ReferralInviter", fields: [inviterUserId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  invitee User @relation("ReferralInvitee", fields: [inviteeUserId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([inviteeUserId], map: "uq_referrals_invitee")
+  @@index([inviterUserId, status], map: "idx_referrals_inviter_status")
+  @@map("referrals")
 }

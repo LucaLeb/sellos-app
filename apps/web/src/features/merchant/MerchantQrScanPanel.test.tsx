@@ -34,6 +34,18 @@ describe('MerchantQrScanPanel', () => {
         branch: { id: 'br-1', name: 'Sucursal Centro' },
         consumedAt: '2026-11-28T12:00:00.000Z',
       }),
+      listLoyaltyPrograms: vi.fn().mockResolvedValue([]),
+      listPromotions: vi.fn().mockResolvedValue([]),
+      getCustomerLoyalty: vi.fn().mockResolvedValue({
+        user: {
+          id: 'usr-1',
+          fullName: 'Lucía Gómez',
+          email: null,
+          phone: null,
+          displayName: null,
+        },
+        programs: [],
+      }),
     } as unknown as MerchantApi;
 
     const user = userEvent.setup();
