@@ -7,7 +7,7 @@ import { MerchantLoyaltyActions } from './MerchantLoyaltyActions';
 import { MerchantPromotionActions } from './MerchantPromotionActions';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 export interface MerchantQrScanPanelProps {
   tenantId: string;
@@ -91,18 +91,18 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
       >
         <div>
-          <h2 className="text-base font-bold text-slate-900">Escanear QR del consumidor</h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <h2 className="text-base font-bold text-ink">Escanear QR del consumidor</h2>
+          <p className="mt-1 text-xs text-ink-muted">
             Usá un lector de códigos o pegá el contenido del QR. El servidor valida la
             firma, el vencimiento y que el código no haya sido usado antes.
           </p>
         </div>
 
         <div>
-          <label htmlFor="qr-branch" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="qr-branch" className="block text-xs font-semibold text-ink">
             Sucursal
           </label>
           <select
@@ -124,14 +124,14 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
             )}
           </select>
           {!loadingBranches && activeBranches.length === 0 && (
-            <p className="mt-1.5 text-xs text-amber-700">
+            <p className="mt-1.5 text-xs text-amber-300">
               Creá o activá una sucursal antes de escanear.
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="qr-token" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="qr-token" className="block text-xs font-semibold text-ink">
             Contenido del QR
           </label>
           <textarea
@@ -145,7 +145,7 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
         </div>
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
             {errorMessage}
           </div>
         )}
@@ -164,7 +164,7 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
               setToken('');
               setErrorMessage(null);
             }}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink-muted transition hover:bg-surface-hover"
           >
             Limpiar
           </button>
@@ -172,22 +172,22 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
       </form>
 
       {result && (
-        <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-xs sm:p-5">
+        <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-emerald-900">Cliente identificado</h2>
+            <h2 className="text-base font-bold text-emerald-200">Cliente identificado</h2>
             <StatusBadge label="QR válido" tone="success" />
           </div>
-          <p className="mt-2 text-sm text-emerald-900">
+          <p className="mt-2 text-sm text-emerald-200">
             <strong>{result.customer.displayName}</strong>
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-800">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-200">
             <StatusBadge
               label={result.customer.phoneVerified ? 'Teléfono verificado' : 'Teléfono sin verificar'}
               tone={result.customer.phoneVerified ? 'success' : 'warning'}
             />
             {result.branch && <span>Sucursal: {result.branch.name}</span>}
           </div>
-          <p className="mt-3 rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-xs text-emerald-900">
+          <p className="mt-3 rounded-xl border border-emerald-500/30 bg-surface-raised px-3.5 py-2.5 text-xs text-emerald-200">
             Este escaneo ya quedó auditado y no puede reutilizarse. Acreditá sellos/puntos
             o canjeá una recompensa en la sección de fidelización.
           </p>

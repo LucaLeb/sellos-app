@@ -52,23 +52,23 @@ export function ConsumerMerchantDetailPage() {
   return (
     <ConsumerLayout>
       <div className="space-y-4">
-        <Link to="/explorar" className="text-xs font-semibold text-brand-700 hover:underline">
+        <Link to="/explorar" className="text-xs font-semibold text-brand-500 hover:underline">
           ← Volver al directorio
         </Link>
 
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-5 text-sm text-ink-muted">
             Cargando comercio...
           </p>
         ) : errorMessage || !merchant ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5">
-            <h1 className="text-lg font-bold text-slate-900">
+          <section className="rounded-2xl border border-line bg-surface-raised p-5">
+            <h1 className="text-lg font-bold text-ink">
               {errorMessage ?? 'Comercio no encontrado'}
             </h1>
           </section>
         ) : (
           <>
-            <header className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <header className="overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-xs">
               {merchant.coverUrl && (
                 <img
                   src={merchant.coverUrl}
@@ -83,12 +83,12 @@ export function ConsumerMerchantDetailPage() {
                       <img
                         src={merchant.logoUrl}
                         alt={`Logo de ${merchant.name}`}
-                        className="h-14 w-14 rounded-xl border border-slate-200 object-cover"
+                        className="h-14 w-14 rounded-xl border border-line object-cover"
                       />
                     )}
                     <div>
-                      <h1 className="text-xl font-bold text-slate-900">{merchant.name}</h1>
-                      <p className="text-xs text-slate-500">
+                      <h1 className="text-xl font-bold text-ink">{merchant.name}</h1>
+                      <p className="text-xs text-ink-soft">
                         {merchant.category?.name ?? 'Sin categoría'}
                         {merchant.city ? ` · ${merchant.city}` : ''}
                       </p>
@@ -98,10 +98,10 @@ export function ConsumerMerchantDetailPage() {
                 </div>
 
                 {merchant.description && (
-                  <p className="mt-3 text-sm text-slate-700">{merchant.description}</p>
+                  <p className="mt-3 text-sm text-ink-muted">{merchant.description}</p>
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                   {merchant.addressLine && <span>{merchant.addressLine}</span>}
                   {merchant.publicPhone && <span>Tel: {merchant.publicPhone}</span>}
                   {merchant.whatsapp && <span>WhatsApp: {merchant.whatsapp}</span>}
@@ -110,7 +110,7 @@ export function ConsumerMerchantDetailPage() {
                       href={merchant.website}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-brand-700 hover:underline"
+                      className="font-semibold text-brand-500 hover:underline"
                     >
                       Sitio web
                     </a>
@@ -119,31 +119,31 @@ export function ConsumerMerchantDetailPage() {
               </div>
             </header>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-              <h2 className="text-sm font-semibold text-slate-900">
+            <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+              <h2 className="text-sm font-semibold text-ink">
                 Sucursales ({merchant.branches.length})
               </h2>
               <div className="mt-2 space-y-3">
                 {merchant.branches.map((branch) => (
-                  <article key={branch.id} className="rounded-xl bg-slate-50 p-3 text-xs">
+                  <article key={branch.id} className="rounded-xl bg-surface p-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-semibold text-slate-800">
+                      <p className="font-semibold text-ink">
                         {branch.name}
                         {branch.isPrimary ? ' (principal)' : ''}
                       </p>
-                      {branch.phone && <span className="text-slate-500">{branch.phone}</span>}
+                      {branch.phone && <span className="text-ink-soft">{branch.phone}</span>}
                     </div>
-                    <p className="mt-0.5 text-slate-600">
+                    <p className="mt-0.5 text-ink-muted">
                       {branch.addressLine}
                       {branch.city ? `, ${branch.city}` : ''}
                     </p>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-slate-600">
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-ink-muted">
                       {branch.businessHours.length === 0 ? (
                         <span>Horarios no informados</span>
                       ) : (
                         branch.businessHours.map((hour) => (
                           <span key={`${branch.id}-${hour.dayOfWeek}`}>
-                            <strong className="font-medium text-slate-700">
+                            <strong className="font-medium text-ink-muted">
                               {DAY_LABELS[hour.dayOfWeek] ?? hour.dayOfWeek}
                             </strong>{' '}
                             {hour.isClosed
@@ -159,20 +159,20 @@ export function ConsumerMerchantDetailPage() {
             </section>
 
             {merchant.promotions.length > 0 && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-                <h2 className="text-sm font-semibold text-slate-900">
+              <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+                <h2 className="text-sm font-semibold text-ink">
                   Promociones y cupones
                 </h2>
                 <ul className="mt-2 space-y-2">
                   {merchant.promotions.map((promotion) => (
-                    <li key={promotion.id} className="rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                    <li key={promotion.id} className="rounded-xl bg-surface px-3 py-2 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-800">{promotion.name}</span>
+                        <span className="font-semibold text-ink">{promotion.name}</span>
                         {promotion.sponsored && (
                           <StatusBadge label="Publicidad" tone="warning" />
                         )}
                       </div>
-                      <p className="mt-0.5 text-slate-600">
+                      <p className="mt-0.5 text-ink-muted">
                         {promotion.type === 'PERCENTAGE'
                           ? `${promotion.value}% de descuento`
                           : promotion.type === 'FIXED_AMOUNT'
@@ -186,7 +186,7 @@ export function ConsumerMerchantDetailPage() {
                           : ''}
                       </p>
                       {promotion.conditions && (
-                        <p className="mt-0.5 text-slate-500">{promotion.conditions}</p>
+                        <p className="mt-0.5 text-ink-soft">{promotion.conditions}</p>
                       )}
                     </li>
                   ))}

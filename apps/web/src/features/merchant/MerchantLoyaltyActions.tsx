@@ -8,7 +8,7 @@ import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 export interface MerchantLoyaltyActionsProps {
   tenantId: string;
@@ -171,7 +171,7 @@ export function MerchantLoyaltyActions({
 
   if (loading) {
     return (
-      <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+      <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
         Cargando programas de fidelización...
       </p>
     );
@@ -179,7 +179,7 @@ export function MerchantLoyaltyActions({
 
   if (programs.length === 0) {
     return (
-      <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
+      <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
         El comercio no tiene programas de fidelización activos. Creá uno en “Programas y
         recompensas”.
       </p>
@@ -187,19 +187,19 @@ export function MerchantLoyaltyActions({
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
       <div>
-        <h2 className="text-base font-bold text-slate-900">
+        <h2 className="text-base font-bold text-ink">
           Fidelización de {customerName}
         </h2>
-        <p className="mt-1 text-xs text-slate-600">
-          Los movimientos quedan auditados y no se editan: los errores se corrigen con
-          movimientos compensatorios en una etapa posterior.
+        <p className="mt-1 text-xs text-ink-muted">
+          Los movimientos quedan auditados y no se editan. Si hubo un error, contactá a
+          soporte de plataforma para registrar un ajuste.
         </p>
       </div>
 
       <div>
-        <label htmlFor="loyalty-program" className="block text-xs font-semibold text-slate-800">
+        <label htmlFor="loyalty-program" className="block text-xs font-semibold text-ink">
           Programa
         </label>
         <select
@@ -217,7 +217,7 @@ export function MerchantLoyaltyActions({
       </div>
 
       {selectedProgram && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
           <StatusBadge
             label={
               account
@@ -245,7 +245,7 @@ export function MerchantLoyaltyActions({
       <form onSubmit={handleEarn} className="flex flex-wrap items-end gap-2">
         {selectedProgram?.type === 'STAMPS' ? (
           <div className="w-32">
-            <label htmlFor="loyalty-quantity" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="loyalty-quantity" className="block text-xs font-semibold text-ink">
               Sellos
             </label>
             <input
@@ -260,7 +260,7 @@ export function MerchantLoyaltyActions({
           </div>
         ) : (
           <div className="w-48">
-            <label htmlFor="loyalty-amount" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="loyalty-amount" className="block text-xs font-semibold text-ink">
               Importe de compra
             </label>
             <input
@@ -284,20 +284,20 @@ export function MerchantLoyaltyActions({
       </form>
 
       {errorMessage && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           {errorMessage}
         </div>
       )}
       {successMessage && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
           {successMessage}
         </div>
       )}
 
-      <div className="border-t border-slate-100 pt-3">
-        <h3 className="text-xs font-semibold text-slate-700">Recompensas para canjear</h3>
+      <div className="border-t border-line pt-3">
+        <h3 className="text-xs font-semibold text-ink-muted">Recompensas para canjear</h3>
         {rewards.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-ink-soft">
             No hay recompensas activas para este programa.
           </p>
         ) : (
@@ -316,10 +316,10 @@ export function MerchantLoyaltyActions({
               return (
                 <li
                   key={reward.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-xs"
                 >
                   <span>
-                    <strong className="font-medium text-slate-800">{reward.name}</strong>
+                    <strong className="font-medium text-ink">{reward.name}</strong>
                     {' · '}
                     {cost} {selectedProgram?.type === 'STAMPS' ? 'sellos' : 'puntos'}
                     {' · '}
@@ -329,7 +329,7 @@ export function MerchantLoyaltyActions({
                     type="button"
                     onClick={() => void handleRedeem(reward.id)}
                     disabled={busy || !canRedeem}
-                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
                   >
                     Canjear
                   </button>

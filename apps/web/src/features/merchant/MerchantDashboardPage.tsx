@@ -73,7 +73,6 @@ export function MerchantDashboardPage() {
         {
           id: 'resumen',
           label: 'Acceso comercio',
-          badge: 'Etapa 1',
           active: true,
         },
       ];
@@ -82,7 +81,6 @@ export function MerchantDashboardPage() {
     return visibleModules.map((module) => ({
       id: module.id,
       label: module.label,
-      badge: module.stage,
       active: effectiveSectionId === module.id,
       onSelect: () => setActiveSectionId(module.id),
     }));
@@ -142,7 +140,6 @@ export function MerchantDashboardPage() {
               <StagePlaceholderCard
                 key={module.id}
                 title={module.label}
-                stageLabel={module.stage}
                 description={module.description}
               />
             ))}
@@ -152,8 +149,8 @@ export function MerchantDashboardPage() {
         return (
           <StagePlaceholderCard
             title={selectedModule.label}
-            stageLabel={selectedModule.stage}
             description={selectedModule.description}
+            badge="Próximamente"
           />
         );
     }
@@ -167,12 +164,12 @@ export function MerchantDashboardPage() {
       navItems={navItems}
     >
       <div className="space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-xl font-bold text-ink">
               Panel de administración de comercios
             </h1>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-ink-muted">
               Los permisos y el aislamiento por comercio se comprueban siempre en el
               backend. Ocultar opciones en la interfaz no reemplaza la autorización del
               servidor.
@@ -182,7 +179,7 @@ export function MerchantDashboardPage() {
             <button
               type="button"
               onClick={() => void logout(false)}
-              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
             >
               Cerrar sesión
             </button>
@@ -190,18 +187,18 @@ export function MerchantDashboardPage() {
         </header>
 
         {isLoading ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          <section className="rounded-2xl border border-line bg-surface-raised p-5 text-sm text-ink-muted">
             Verificando sesión del comercio...
           </section>
         ) : !isAuthenticated ? (
           <MerchantLoginForm />
         ) : memberships.length === 0 ? (
           <div className="space-y-4">
-            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-              <h2 className="text-base font-semibold text-amber-900">
+            <section className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+              <h2 className="text-base font-semibold text-amber-200">
                 Tu cuenta no tiene comercios asignados
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-amber-800">
+              <p className="mt-1 text-xs leading-relaxed text-amber-200">
                 Ingresaste como {user?.phone ?? user?.email ?? 'usuario'}, pero no registrás
                 membresías en ningún comercio adherido. Podés solicitar el alta de tu
                 comercio o pedir a un propietario que te agregue al equipo.
@@ -212,12 +209,12 @@ export function MerchantDashboardPage() {
         ) : operableMemberships.length === 0 ? (
           <section
             role="alert"
-            className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
+            className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5"
           >
-            <h2 className="text-base font-semibold text-amber-900">
+            <h2 className="text-base font-semibold text-amber-200">
               No tenés membresías activas para operar
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-amber-800">
+            <p className="mt-1 text-xs leading-relaxed text-amber-200">
               Ingresaste como {user?.phone ?? user?.email ?? 'usuario'}, pero ninguna de tus
               membresías comerciales está habilitada para operar. Si el comercio está
               pendiente de aprobación, esperá la validación de la plataforma.
@@ -226,9 +223,9 @@ export function MerchantDashboardPage() {
               {memberships.map((membership) => (
                 <li
                   key={membership.tenantId}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-surface-raised px-3 py-2 text-xs"
                 >
-                  <span className="font-medium text-slate-800">
+                  <span className="font-medium text-ink">
                     {membership.tenantName ?? membership.tenantSlug} —{' '}
                     {TENANT_ROLE_LABELS[membership.role]} ({membership.role})
                   </span>
@@ -247,18 +244,18 @@ export function MerchantDashboardPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-amber-900">
+            <p className="mt-3 text-xs text-amber-200">
               Si tu membresía fue suspendida o revocada, comunicate con el propietario del
               comercio o con soporte de plataforma.
             </p>
           </section>
         ) : (
           <div className="space-y-4">
-            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+            <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-slate-500">Comercio activo (desde /auth/me)</p>
-                  <p className="mt-0.5 text-base font-bold text-slate-900">
+                  <p className="text-xs text-ink-soft">Comercio activo (desde /auth/me)</p>
+                  <p className="mt-0.5 text-base font-bold text-ink">
                     {activeMembership?.tenantName ?? activeMembership?.tenantSlug}
                   </p>
                 </div>
@@ -273,7 +270,7 @@ export function MerchantDashboardPage() {
                     type="button"
                     onClick={handleVerifyBackendContext}
                     disabled={checkingContext}
-                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-60"
+                    className="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-hover disabled:opacity-60"
                   >
                     {checkingContext ? 'Verificando...' : 'Verificar contexto en API'}
                   </button>
@@ -281,10 +278,10 @@ export function MerchantDashboardPage() {
               </div>
 
               {operableMemberships.length > 1 && (
-                <div className="mt-3 border-t border-slate-100 pt-3">
+                <div className="mt-3 border-t border-line pt-3">
                   <label
                     htmlFor="tenant-selector"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-ink-muted"
                   >
                     Cambiar comercio asignado
                   </label>
@@ -296,7 +293,7 @@ export function MerchantDashboardPage() {
                       setActiveSectionId('resumen');
                       setContextCheckMessage(null);
                     }}
-                    className="mt-1.5 w-full max-w-sm rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    className="mt-1.5 w-full max-w-sm rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs text-ink"
                   >
                     {operableMemberships.map((membership) => (
                       <option key={membership.tenantId} value={membership.tenantId}>
@@ -311,7 +308,7 @@ export function MerchantDashboardPage() {
               {contextCheckMessage && (
                 <p
                   role="status"
-                  className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+                  className="mt-3 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink-muted"
                 >
                   {contextCheckMessage}
                 </p>

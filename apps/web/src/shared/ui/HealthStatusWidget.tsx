@@ -50,14 +50,14 @@ export function HealthStatusWidget() {
   return (
     <section
       aria-label="Estado de conexión con la plataforma"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-ink">
             Estado técnico de la plataforma
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-ink-muted">
             Verificación bajo demanda contra <code>/api/v1/health/live</code> y{' '}
             <code>/ready</code>.
           </p>
@@ -76,7 +76,7 @@ export function HealthStatusWidget() {
       {state.errorMessage && (
         <div
           role="status"
-          className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+          className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
         >
           {state.errorMessage}
         </div>
@@ -85,14 +85,14 @@ export function HealthStatusWidget() {
       {(state.live || state.ready) && (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {state.live && (
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
-              <span className="text-xs font-medium text-slate-700">API (/live)</span>
+            <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2">
+              <span className="text-xs font-medium text-ink-muted">API (/live)</span>
               <StatusBadge label={`Activa (${state.live.status})`} tone="success" />
             </div>
           )}
           {state.ready && (
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
-              <span className="text-xs font-medium text-slate-700">
+            <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2">
+              <span className="text-xs font-medium text-ink-muted">
                 Base MySQL (/ready)
               </span>
               <StatusBadge

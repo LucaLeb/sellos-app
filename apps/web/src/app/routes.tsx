@@ -12,9 +12,9 @@ import { SuperadminDashboardPage } from '../features/superadmin/SuperadminDashbo
 function NotFoundPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-4 text-center">
-      <p className="text-xs font-semibold tracking-wide text-brand-700 uppercase">404</p>
-      <h1 className="mt-2 text-2xl font-bold text-slate-900">Página no encontrada</h1>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="text-xs font-semibold tracking-wide text-brand-500 uppercase">404</p>
+      <h1 className="mt-2 text-2xl font-bold text-ink">Página no encontrada</h1>
+      <p className="mt-2 text-sm text-ink-muted">
         La ruta solicitada no existe dentro de Sellos Kravix.
       </p>
       <Link

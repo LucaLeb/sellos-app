@@ -10,7 +10,7 @@ import { StatusBadge } from '../../shared/ui/StatusBadge';
 import { TENANT_ROLE_LABELS } from './merchantNav';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 function assignableRoles(actorRole: TenantRole): TenantRole[] {
   if (actorRole === 'OWNER') {
@@ -67,14 +67,14 @@ function MemberRow({
   }
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <article className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold text-slate-900">
+          <h3 className="truncate text-sm font-bold text-ink">
             {member.user.fullName || member.user.email || member.user.phone || 'Usuario'}
-            {isSelf && <span className="ml-2 text-xs font-normal text-slate-500">(vos)</span>}
+            {isSelf && <span className="ml-2 text-xs font-normal text-ink-soft">(vos)</span>}
           </h3>
-          <p className="mt-0.5 truncate text-xs text-slate-600">
+          <p className="mt-0.5 truncate text-xs text-ink-muted">
             {member.user.email ?? member.user.phone ?? member.userId}
           </p>
         </div>
@@ -91,11 +91,11 @@ function MemberRow({
       </div>
 
       {manageable && (
-        <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3">
+        <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">
           <div>
             <label
               htmlFor={`member-role-${member.id}`}
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-ink-muted"
             >
               Rol
             </label>
@@ -103,7 +103,7 @@ function MemberRow({
               id={`member-role-${member.id}`}
               value={role}
               onChange={(event) => setRole(event.target.value as TenantRole)}
-              className="mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
+              className="mt-1 rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink"
             >
               {assignableRoles(actorRole).map((option) => (
                 <option key={option} value={option}>
@@ -116,7 +116,7 @@ function MemberRow({
             type="button"
             disabled={busy || role === member.role}
             onClick={() => void run(() => merchantApi.updateMember(tenantId, member.id, { role }))}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-hover disabled:opacity-50"
           >
             Guardar rol
           </button>
@@ -125,7 +125,7 @@ function MemberRow({
               type="button"
               disabled={busy}
               onClick={() => void run(() => merchantApi.deactivateMember(tenantId, member.id))}
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+              className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
             >
               Suspender
             </button>
@@ -138,7 +138,7 @@ function MemberRow({
                   merchantApi.updateMember(tenantId, member.id, { status: 'ACTIVE' }),
                 )
               }
-              className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+              className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
             >
               Reactivar
             </button>
@@ -147,7 +147,7 @@ function MemberRow({
       )}
 
       {errorMessage && (
-        <p role="alert" className="mt-2 text-xs text-rose-700">
+        <p role="alert" className="mt-2 text-xs text-rose-300">
           {errorMessage}
         </p>
       )}
@@ -244,11 +244,11 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
       >
         <div>
-          <h2 className="text-base font-bold text-slate-900">Agregar miembro</h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <h2 className="text-base font-bold text-ink">Agregar miembro</h2>
+          <p className="mt-1 text-xs text-ink-muted">
             Si el email no tiene cuenta, definí una contraseña inicial de al menos 8
             caracteres. Las contraseñas nunca se muestran ni se registran en auditoría.
           </p>
@@ -256,7 +256,7 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="member-email" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="member-email" className="block text-xs font-semibold text-ink">
               Email
             </label>
             <input
@@ -268,7 +268,7 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
             />
           </div>
           <div>
-            <label htmlFor="member-name" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="member-name" className="block text-xs font-semibold text-ink">
               Nombre completo
             </label>
             <input
@@ -280,7 +280,7 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
             />
           </div>
           <div>
-            <label htmlFor="member-role" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="member-role" className="block text-xs font-semibold text-ink">
               Rol
             </label>
             <select
@@ -297,7 +297,7 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
             </select>
           </div>
           <div>
-            <label htmlFor="member-password" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="member-password" className="block text-xs font-semibold text-ink">
               Contraseña inicial (opcional)
             </label>
             <input
@@ -312,12 +312,12 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
         </div>
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
             {errorMessage}
           </div>
         )}
         {successMessage && (
-          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+          <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
             {successMessage}
           </div>
         )}
@@ -332,13 +332,13 @@ export function MerchantTeamPanel({ tenantId, actorRole }: MerchantTeamPanelProp
       </form>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Equipo ({members.length})</h2>
+        <h2 className="text-sm font-semibold text-ink">Equipo ({members.length})</h2>
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Cargando equipo...
           </p>
         ) : members.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Todavía no hay miembros cargados.
           </p>
         ) : (

@@ -124,23 +124,23 @@ export function ConsumerLoginPage() {
   return (
     <ConsumerLayout>
       <div className="mx-auto max-w-lg space-y-4">
-        <header className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <header className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Ingresar como consumidor</h1>
+            <h1 className="text-xl font-bold text-ink">Ingresar como consumidor</h1>
             <StatusBadge label="Acceso por teléfono (OTP)" tone="brand" />
           </div>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-muted">
             Usá tu número celular para crear tu cuenta o iniciar sesión sin recordar
             contraseñas.
           </p>
         </header>
 
         {isAuthenticated ? (
-          <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-            <h2 className="text-sm font-semibold text-emerald-900">
+          <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
+            <h2 className="text-sm font-semibold text-emerald-200">
               Ya tenés una sesión activa
             </h2>
-            <p className="mt-1 text-xs text-emerald-800">
+            <p className="mt-1 text-xs text-emerald-200">
               Podés revisar tus datos o cerrar sesión desde la pantalla de Perfil.
             </p>
             <Link
@@ -154,12 +154,12 @@ export function ConsumerLoginPage() {
           <form
             onSubmit={handleRequestOtp}
             noValidate
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6"
+            className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-6"
           >
             <div>
               <label
                 htmlFor="consumer-phone"
-                className="block text-sm font-semibold text-slate-800"
+                className="block text-sm font-semibold text-ink"
               >
                 Número de teléfono (E.164)
               </label>
@@ -172,9 +172,9 @@ export function ConsumerLoginPage() {
                 placeholder="+5492974123456"
                 value={rawPhone}
                 onChange={(event) => setRawPhone(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
               />
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-ink-soft">
                 Ejemplo para Caleta Olivia: <code>+549297...</code> (se quitan espacios y
                 guiones automáticamente).
               </p>
@@ -183,7 +183,7 @@ export function ConsumerLoginPage() {
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
               >
                 {errorMessage}
               </div>
@@ -201,9 +201,9 @@ export function ConsumerLoginPage() {
           <form
             onSubmit={handleVerifyOtp}
             noValidate
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6"
+            className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
               <span>
                 Código enviado a <strong>{normalizedPhone}</strong>
                 {expiresInSeconds ? ` (vence en ${expiresInSeconds}s)` : ''}
@@ -215,7 +215,7 @@ export function ConsumerLoginPage() {
                   setCode('');
                   setErrorMessage(null);
                 }}
-                className="font-semibold text-brand-700 hover:underline"
+                className="font-semibold text-brand-500 hover:underline"
               >
                 Cambiar teléfono
               </button>
@@ -224,7 +224,7 @@ export function ConsumerLoginPage() {
             <div>
               <label
                 htmlFor="consumer-otp-code"
-                className="block text-sm font-semibold text-slate-800"
+                className="block text-sm font-semibold text-ink"
               >
                 Código de verificación (OTP)
               </label>
@@ -237,16 +237,16 @@ export function ConsumerLoginPage() {
                 placeholder="123456"
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tracking-widest text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm tracking-widest text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="consumer-fullname"
-                className="block text-sm font-semibold text-slate-800"
+                className="block text-sm font-semibold text-ink"
               >
-                Nombre y apellido <span className="font-normal text-slate-500">(opcional)</span>
+                Nombre y apellido <span className="font-normal text-ink-soft">(opcional)</span>
               </label>
               <input
                 id="consumer-fullname"
@@ -256,21 +256,21 @@ export function ConsumerLoginPage() {
                 placeholder="Ej. Sofía Martínez"
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
               />
             </div>
 
-            <fieldset className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <legend className="px-1 text-xs font-semibold text-slate-700">
+            <fieldset className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+              <legend className="px-1 text-xs font-semibold text-ink-muted">
                 Consentimientos (Ley 25.326)
               </legend>
 
-              <label className="flex items-start gap-2.5 text-xs text-slate-700">
+              <label className="flex items-start gap-2.5 text-xs text-ink-muted">
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
                   onChange={(event) => setAcceptedTerms(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700"
+                  className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
                 />
                 <span>
                   Acepto los <strong>Términos y Condiciones</strong> de uso de la
@@ -278,12 +278,12 @@ export function ConsumerLoginPage() {
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 text-xs text-slate-700">
+              <label className="flex items-start gap-2.5 text-xs text-ink-muted">
                 <input
                   type="checkbox"
                   checked={acceptedPrivacy}
                   onChange={(event) => setAcceptedPrivacy(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700"
+                  className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
                 />
                 <span>
                   Acepto la <strong>Política de Privacidad</strong> y tratamiento de datos
@@ -291,12 +291,12 @@ export function ConsumerLoginPage() {
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 border-t border-slate-200 pt-2.5 text-xs text-slate-600">
+              <label className="flex items-start gap-2.5 border-t border-line pt-2.5 text-xs text-ink-muted">
                 <input
                   type="checkbox"
                   checked={acceptedMarketing}
                   onChange={(event) => setAcceptedMarketing(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700"
+                  className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
                 />
                 <span>
                   Deseo recibir novedades y promociones comerciales (<strong>opcional</strong>
@@ -308,7 +308,7 @@ export function ConsumerLoginPage() {
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
               >
                 {errorMessage}
               </div>

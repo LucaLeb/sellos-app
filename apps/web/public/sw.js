@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sellos-kravix-shell-v1';
+const CACHE_NAME = 'sellos-kravix-shell-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());

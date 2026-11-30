@@ -62,11 +62,11 @@ function SubscriptionRow({
   }
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <article className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">{item.tenantName}</h3>
-          <p className="text-xs text-slate-500">
+          <h3 className="text-sm font-bold text-ink">{item.tenantName}</h3>
+          <p className="text-xs text-ink-soft">
             /{item.tenantSlug} · comercio {item.tenantStatus}
           </p>
         </div>
@@ -84,14 +84,14 @@ function SubscriptionRow({
 
       <div className="mt-3 flex flex-wrap items-end gap-2">
         <div className="min-w-40">
-          <label className="block text-xs font-semibold text-slate-700" htmlFor={`plan-${item.tenantId}`}>
+          <label className="block text-xs font-semibold text-ink-muted" htmlFor={`plan-${item.tenantId}`}>
             Plan
           </label>
           <select
             id={`plan-${item.tenantId}`}
             value={planId}
             onChange={(event) => setPlanId(event.target.value)}
-            className="mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            className="mt-1 rounded-lg border border-line px-2.5 py-1.5 text-xs"
           >
             <option value="">Seleccionar</option>
             {plans
@@ -104,14 +104,14 @@ function SubscriptionRow({
           </select>
         </div>
         <div className="min-w-32">
-          <label className="block text-xs font-semibold text-slate-700" htmlFor={`status-${item.tenantId}`}>
+          <label className="block text-xs font-semibold text-ink-muted" htmlFor={`status-${item.tenantId}`}>
             Estado
           </label>
           <select
             id={`status-${item.tenantId}`}
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            className="mt-1 rounded-lg border border-line px-2.5 py-1.5 text-xs"
           >
             {SUBSCRIPTION_STATUSES.map((value) => (
               <option key={value} value={value}>
@@ -124,17 +124,17 @@ function SubscriptionRow({
           type="button"
           onClick={() => void save()}
           disabled={busy}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+          className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-surface-hover disabled:opacity-50"
         >
           {busy ? 'Guardando...' : 'Guardar'}
         </button>
         {item.subscription?.plan && (
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-ink-soft">
             Plan actual: {item.subscription.plan.name}
           </span>
         )}
       </div>
-      {errorMessage && <p className="mt-1.5 text-xs text-rose-700">{errorMessage}</p>}
+      {errorMessage && <p className="mt-1.5 text-xs text-rose-300">{errorMessage}</p>}
     </article>
   );
 }
@@ -235,19 +235,19 @@ export function PlatformBillingPanel() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-base font-bold text-slate-900">Planes de suscripción</h2>
-        <p className="mt-1 text-xs text-slate-600">
+      <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+        <h2 className="text-base font-bold text-ink">Planes de suscripción</h2>
+        <p className="mt-1 text-xs text-ink-muted">
           Precios ilustrativos pendientes de validación comercial. Los límites vacíos
           significan ilimitado.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {plans.map((plan) => (
-            <div key={plan.id} className="rounded-xl bg-slate-50 px-3 py-2 text-xs">
-              <p className="font-semibold text-slate-800">
+            <div key={plan.id} className="rounded-xl bg-surface px-3 py-2 text-xs">
+              <p className="font-semibold text-ink">
                 {plan.name} ({plan.code})
               </p>
-              <p className="text-slate-600">
+              <p className="text-ink-muted">
                 ${plan.price} {plan.currency} · sucursales {plan.maxBranches ?? '∞'} ·
                 empleados {plan.maxEmployees ?? '∞'} · programas {plan.maxPrograms ?? '∞'} ·
                 promos {plan.maxActivePromotions ?? '∞'}
@@ -258,7 +258,7 @@ export function PlatformBillingPanel() {
 
         <form onSubmit={handleCreatePlan} className="mt-4 grid gap-2 sm:grid-cols-3">
           <div>
-            <label htmlFor="plan-code" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-code" className="block text-[11px] font-semibold text-ink-muted">
               Código
             </label>
             <input
@@ -266,11 +266,11 @@ export function PlatformBillingPanel() {
               type="text"
               value={code}
               onChange={(event) => setCode(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-name" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-name" className="block text-[11px] font-semibold text-ink-muted">
               Nombre
             </label>
             <input
@@ -278,11 +278,11 @@ export function PlatformBillingPanel() {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-price" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-price" className="block text-[11px] font-semibold text-ink-muted">
               Precio
             </label>
             <input
@@ -292,11 +292,11 @@ export function PlatformBillingPanel() {
               step="0.01"
               value={price}
               onChange={(event) => setPrice(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-branches" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-branches" className="block text-[11px] font-semibold text-ink-muted">
               Máx. sucursales
             </label>
             <input
@@ -305,11 +305,11 @@ export function PlatformBillingPanel() {
               min={0}
               value={maxBranches}
               onChange={(event) => setMaxBranches(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-employees" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-employees" className="block text-[11px] font-semibold text-ink-muted">
               Máx. empleados
             </label>
             <input
@@ -318,11 +318,11 @@ export function PlatformBillingPanel() {
               min={0}
               value={maxEmployees}
               onChange={(event) => setMaxEmployees(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-programs" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-programs" className="block text-[11px] font-semibold text-ink-muted">
               Máx. programas
             </label>
             <input
@@ -331,11 +331,11 @@ export function PlatformBillingPanel() {
               min={0}
               value={maxPrograms}
               onChange={(event) => setMaxPrograms(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-promos" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-promos" className="block text-[11px] font-semibold text-ink-muted">
               Máx. promos activas
             </label>
             <input
@@ -344,11 +344,11 @@ export function PlatformBillingPanel() {
               min={0}
               value={maxPromotions}
               onChange={(event) => setMaxPromotions(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="plan-customers" className="block text-[11px] font-semibold text-slate-600">
+            <label htmlFor="plan-customers" className="block text-[11px] font-semibold text-ink-muted">
               Máx. clientes
             </label>
             <input
@@ -357,7 +357,7 @@ export function PlatformBillingPanel() {
               min={0}
               value={maxCustomers}
               onChange={(event) => setMaxCustomers(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div className="flex items-end">
@@ -372,21 +372,21 @@ export function PlatformBillingPanel() {
         </form>
 
         {errorMessage && (
-          <p role="alert" className="mt-2 text-xs text-rose-700">
+          <p role="alert" className="mt-2 text-xs text-rose-300">
             {errorMessage}
           </p>
         )}
         {successMessage && (
-          <p role="status" className="mt-2 text-xs text-emerald-700">
+          <p role="status" className="mt-2 text-xs text-emerald-300">
             {successMessage}
           </p>
         )}
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-slate-900">Suscripciones por comercio</h2>
+        <h2 className="text-sm font-semibold text-ink">Suscripciones por comercio</h2>
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Cargando suscripciones...
           </p>
         ) : (

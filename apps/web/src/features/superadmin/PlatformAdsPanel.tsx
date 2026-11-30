@@ -118,11 +118,11 @@ export function PlatformAdsPanel() {
     <div className="space-y-4">
       <form
         onSubmit={handleCreate}
-        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="space-y-3 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
       >
         <div>
-          <h2 className="text-base font-bold text-slate-900">Nueva campaña publicitaria</h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <h2 className="text-base font-bold text-ink">Nueva campaña publicitaria</h2>
+          <p className="mt-1 text-xs text-ink-muted">
             Los espacios pagos se identifican como “Publicidad” en el directorio. La
             facturación de campañas queda pendiente de integración de pagos.
           </p>
@@ -130,14 +130,14 @@ export function PlatformAdsPanel() {
 
         <div className="grid gap-2 sm:grid-cols-2">
           <div>
-            <label htmlFor="ad-tenant" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="ad-tenant" className="block text-xs font-semibold text-ink-muted">
               Comercio
             </label>
             <select
               id="ad-tenant"
               value={tenantId}
               onChange={(event) => setTenantId(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             >
               <option value="">Seleccionar</option>
               {tenants.map((tenant) => (
@@ -148,7 +148,7 @@ export function PlatformAdsPanel() {
             </select>
           </div>
           <div>
-            <label htmlFor="ad-name" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="ad-name" className="block text-xs font-semibold text-ink-muted">
               Nombre
             </label>
             <input
@@ -156,18 +156,18 @@ export function PlatformAdsPanel() {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="ad-placement" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="ad-placement" className="block text-xs font-semibold text-ink-muted">
               Ubicación
             </label>
             <select
               id="ad-placement"
               value={placement}
               onChange={(event) => setPlacement(event.target.value as AdPlacement)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             >
               {Object.entries(PLACEMENT_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -177,7 +177,7 @@ export function PlatformAdsPanel() {
             </select>
           </div>
           <div>
-            <label htmlFor="ad-starts" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="ad-starts" className="block text-xs font-semibold text-ink-muted">
               Desde (opcional)
             </label>
             <input
@@ -185,11 +185,11 @@ export function PlatformAdsPanel() {
               type="datetime-local"
               value={startsAt}
               onChange={(event) => setStartsAt(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label htmlFor="ad-ends" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="ad-ends" className="block text-xs font-semibold text-ink-muted">
               Hasta (opcional)
             </label>
             <input
@@ -197,18 +197,18 @@ export function PlatformAdsPanel() {
               type="datetime-local"
               value={endsAt}
               onChange={(event) => setEndsAt(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
         </div>
 
         {errorMessage && (
-          <p role="alert" className="text-xs text-rose-700">
+          <p role="alert" className="text-xs text-rose-300">
             {errorMessage}
           </p>
         )}
         {successMessage && (
-          <p role="status" className="text-xs text-emerald-700">
+          <p role="status" className="text-xs text-emerald-300">
             {successMessage}
           </p>
         )}
@@ -223,27 +223,27 @@ export function PlatformAdsPanel() {
       </form>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-ink">
           Campañas ({campaigns.length})
         </h2>
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Cargando campañas...
           </p>
         ) : campaigns.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Sin campañas publicitarias.
           </p>
         ) : (
           campaigns.map((campaign) => (
             <article
               key={campaign.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">{campaign.name}</h3>
-                  <p className="text-xs text-slate-500">
+                  <h3 className="text-sm font-bold text-ink">{campaign.name}</h3>
+                  <p className="text-xs text-ink-soft">
                     {campaign.tenantName ?? campaign.tenantId} ·{' '}
                     {PLACEMENT_LABELS[campaign.placement]} ·{' '}
                     {campaign.startsAt
@@ -264,13 +264,13 @@ export function PlatformAdsPanel() {
                     type="button"
                     onClick={() => void toggle(campaign)}
                     disabled={busy}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                    className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink-muted hover:bg-surface-hover disabled:opacity-50"
                   >
                     {campaign.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}
                   </button>
                 </div>
               </div>
-              <div className="mt-2 flex gap-4 text-xs text-slate-700">
+              <div className="mt-2 flex gap-4 text-xs text-ink-muted">
                 <span>
                   Impresiones: <strong>{campaign.impressions}</strong>
                 </span>

@@ -245,7 +245,7 @@ describe('MerchantDashboardPage', () => {
 
     const subButton = screen.getByRole('button', { name: /suscripción y facturación/i });
     await user.click(subButton);
-    expect(subButton).toHaveClass('bg-brand-50');
+    expect(subButton).toHaveClass('bg-brand-500/10');
 
     await user.selectOptions(selector, 'ten-2');
 
@@ -254,7 +254,7 @@ describe('MerchantDashboardPage', () => {
       screen.queryByRole('heading', { name: /suscripción y facturación/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /resumen operativo/i })).toHaveClass(
-      'bg-brand-50',
+      'bg-brand-500/10',
     );
   });
 });

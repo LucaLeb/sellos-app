@@ -109,29 +109,29 @@ export function ConsumerLayout({ children }: ConsumerLayoutProps) {
   const { isAuthenticated, user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-surface text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface-raised/90 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white">
               SK
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900">Sellos Kravix</p>
-              <p className="truncate text-[11px] text-slate-500">Caleta Olivia</p>
+              <p className="truncate text-sm font-bold text-ink">Sellos Kravix</p>
+              <p className="truncate text-[11px] text-ink-soft">Caleta Olivia</p>
             </div>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               to="/comercio"
-              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+              className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-surface-hover"
             >
               Comercios
             </Link>
             <Link
               to="/superadmin"
-              className="hidden rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-flex"
+              className="hidden rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-surface-hover sm:inline-flex"
             >
               Admin
             </Link>
@@ -151,7 +151,7 @@ export function ConsumerLayout({ children }: ConsumerLayoutProps) {
 
       <nav
         aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface-raised/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       >
         <div className="mx-auto grid max-w-4xl grid-cols-5">
           {CONSUMER_NAV_ITEMS.map((item) => (
@@ -162,8 +162,8 @@ export function ConsumerLayout({ children }: ConsumerLayoutProps) {
               className={({ isActive }) =>
                 `flex min-w-0 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition ${
                   isActive
-                    ? 'text-brand-700'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'text-brand-500'
+                    : 'text-ink-soft hover:text-ink'
                 }`
               }
             >

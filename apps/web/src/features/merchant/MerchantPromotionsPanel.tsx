@@ -10,7 +10,7 @@ import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 const TYPE_LABELS: Record<PromotionType, string> = {
   PERCENTAGE: 'Porcentaje',
@@ -141,11 +141,11 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
     <div className="space-y-4">
       <form
         onSubmit={handleCreate}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
       >
         <div>
-          <h2 className="text-base font-bold text-slate-900">Nueva promoción o cupón</h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <h2 className="text-base font-bold text-ink">Nueva promoción o cupón</h2>
+          <p className="mt-1 text-xs text-ink-muted">
             Las promociones se canjean en mostrador sobre un consumidor identificado.
             Podés usar un código para cupones.
           </p>
@@ -153,7 +153,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="promo-name" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-name" className="block text-xs font-semibold text-ink">
               Nombre
             </label>
             <input
@@ -165,7 +165,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div>
-            <label htmlFor="promo-type" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-type" className="block text-xs font-semibold text-ink">
               Tipo
             </label>
             <select
@@ -182,7 +182,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             </select>
           </div>
           <div>
-            <label htmlFor="promo-code" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-code" className="block text-xs font-semibold text-ink">
               Código (opcional)
             </label>
             <input
@@ -195,7 +195,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
           </div>
           {(type === 'PERCENTAGE' || type === 'FIXED_AMOUNT') && (
             <div>
-              <label htmlFor="promo-value" className="block text-xs font-semibold text-slate-800">
+              <label htmlFor="promo-value" className="block text-xs font-semibold text-ink">
                 {type === 'PERCENTAGE' ? 'Porcentaje' : 'Importe fijo'}
               </label>
               <input
@@ -210,7 +210,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             </div>
           )}
           <div>
-            <label htmlFor="promo-min" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-min" className="block text-xs font-semibold text-ink">
               Compra mínima (opcional)
             </label>
             <input
@@ -224,7 +224,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div>
-            <label htmlFor="promo-max-total" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-max-total" className="block text-xs font-semibold text-ink">
               Máximo total (opcional)
             </label>
             <input
@@ -237,7 +237,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div>
-            <label htmlFor="promo-max-user" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-max-user" className="block text-xs font-semibold text-ink">
               Máximo por consumidor
             </label>
             <input
@@ -250,7 +250,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div>
-            <label htmlFor="promo-starts" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-starts" className="block text-xs font-semibold text-ink">
               Desde (opcional)
             </label>
             <input
@@ -262,7 +262,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div>
-            <label htmlFor="promo-ends" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-ends" className="block text-xs font-semibold text-ink">
               Hasta (opcional)
             </label>
             <input
@@ -274,7 +274,7 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="promo-conditions" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="promo-conditions" className="block text-xs font-semibold text-ink">
               Condiciones visibles (opcional)
             </label>
             <input
@@ -288,12 +288,12 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
         </div>
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
             {errorMessage}
           </div>
         )}
         {successMessage && (
-          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+          <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
             {successMessage}
           </div>
         )}
@@ -308,27 +308,27 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
       </form>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-ink">
           Promociones ({promotions.length})
         </h2>
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Cargando promociones...
           </p>
         ) : promotions.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Todavía no hay promociones.
           </p>
         ) : (
           promotions.map((promotion) => (
             <article
               key={promotion.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">{promotion.name}</h3>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <h3 className="text-sm font-bold text-ink">{promotion.name}</h3>
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     {TYPE_LABELS[promotion.type]}
                     {promotion.value !== null ? ` · ${promotion.value}` : ''}
                     {promotion.code ? ` · código ${promotion.code}` : ''}
@@ -347,14 +347,14 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
                     type="button"
                     onClick={() => void toggle(promotion)}
                     disabled={busy}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                    className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink-muted hover:bg-surface-hover disabled:opacity-50"
                   >
                     {promotion.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}
                   </button>
                 </div>
               </div>
               {promotion.conditions && (
-                <p className="mt-2 text-xs text-slate-500">{promotion.conditions}</p>
+                <p className="mt-2 text-xs text-ink-soft">{promotion.conditions}</p>
               )}
             </article>
           ))
@@ -362,23 +362,23 @@ export function MerchantPromotionsPanel({ tenantId }: { tenantId: string }) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-ink">
           Últimos canjes ({redemptions.length})
         </h2>
         {redemptions.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Sin canjes registrados.
           </p>
         ) : (
           redemptions.slice(0, 20).map((redemption) => (
             <div
               key={redemption.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-xs shadow-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface-raised p-3 text-xs shadow-xs"
             >
-              <span className="font-medium text-slate-800">
+              <span className="font-medium text-ink">
                 {redemption.promotionName ?? 'Promoción'} · {redemption.customerName ?? 'Consumidor'}
               </span>
-              <span className="text-slate-500">
+              <span className="text-ink-soft">
                 {redemption.valueApplied !== null ? `Valor ${redemption.valueApplied} · ` : ''}
                 {new Date(redemption.createdAt).toLocaleString('es-AR')}
               </span>

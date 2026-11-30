@@ -72,12 +72,12 @@ export function ConsumerExplorePage() {
   return (
     <ConsumerLayout>
       <div className="space-y-4">
-        <header className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <header className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Explorar comercios</h1>
+            <h1 className="text-xl font-bold text-ink">Explorar comercios</h1>
             <StatusBadge label="Acceso público sin registro" tone="success" />
           </div>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-muted">
             Directorio local de Caleta Olivia. Podés explorar sin iniciar sesión; para
             acumular o canjear beneficios necesitás una cuenta.
           </p>
@@ -89,7 +89,7 @@ export function ConsumerExplorePage() {
               placeholder="Buscar por nombre, rubro o zona"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              className="min-h-10 flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="min-h-10 flex-1 rounded-xl border border-line px-3.5 py-2 text-sm"
             />
             <button
               type="submit"
@@ -105,8 +105,8 @@ export function ConsumerExplorePage() {
               onClick={() => selectCategory('')}
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                 category === ''
-                  ? 'border-brand-200 bg-brand-50 text-brand-700'
-                  : 'border-slate-200 text-slate-700'
+                  ? 'border-brand-500/30 bg-brand-50 text-brand-500'
+                  : 'border-line text-ink-muted'
               }`}
             >
               Todos
@@ -118,8 +118,8 @@ export function ConsumerExplorePage() {
                 onClick={() => selectCategory(item.slug)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                   category === item.slug
-                    ? 'border-brand-200 bg-brand-50 text-brand-700'
-                    : 'border-slate-200 text-slate-700'
+                    ? 'border-brand-500/30 bg-brand-50 text-brand-500'
+                    : 'border-line text-ink-muted'
                 }`}
               >
                 {item.name} ({item.merchantCount})
@@ -129,19 +129,19 @@ export function ConsumerExplorePage() {
         </header>
 
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-5 text-sm text-ink-muted">
             Cargando directorio...
           </p>
         ) : errorMessage ? (
-          <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
+          <p role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-300">
             {errorMessage}
           </p>
         ) : merchants.length === 0 ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">
+          <section className="rounded-2xl border border-line bg-surface-raised p-5">
+            <h2 className="text-sm font-semibold text-ink">
               No encontramos comercios con ese criterio
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-ink-muted">
               Probá con otra búsqueda o quitá los filtros.
             </p>
           </section>
@@ -152,14 +152,14 @@ export function ConsumerExplorePage() {
                 key={merchant.id}
                 to={`/comercios/${merchant.slug}`}
                 onClick={() => handleSponsoredClick(merchant)}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-brand-200"
+                className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs transition hover:border-brand-500/50"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h2 className="truncate text-base font-bold text-slate-900">
+                    <h2 className="truncate text-base font-bold text-ink">
                       {merchant.name}
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink-soft">
                       {merchant.category?.name ?? 'Sin categoría'}
                       {merchant.city ? ` · ${merchant.city}` : ''}
                     </p>
@@ -167,12 +167,12 @@ export function ConsumerExplorePage() {
                   {merchant.sponsored && <StatusBadge label="Publicidad" tone="warning" />}
                 </div>
                 {merchant.description && (
-                  <p className="mt-2 line-clamp-2 text-xs text-slate-600">
+                  <p className="mt-2 line-clamp-2 text-xs text-ink-muted">
                     {merchant.description}
                   </p>
                 )}
                 {merchant.primaryBranch && (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-ink-soft">
                     {merchant.primaryBranch.addressLine}
                     {merchant.branchCount > 1 ? ` · ${merchant.branchCount} sucursales` : ''}
                   </p>
@@ -183,24 +183,24 @@ export function ConsumerExplorePage() {
         )}
 
         {!loading && promotions.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Promociones y cupones</h2>
-            <p className="mt-1 text-xs text-slate-600">
+          <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+            <h2 className="text-sm font-semibold text-ink">Promociones y cupones</h2>
+            <p className="mt-1 text-xs text-ink-muted">
               Beneficios publicados por comercios activos. Se aplican en mostrador.
             </p>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {promotions.map((promotion) => (
-                <li key={promotion.id} className="rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                <li key={promotion.id} className="rounded-xl bg-surface px-3 py-2 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       to={`/comercios/${promotion.tenantSlug}`}
-                      className="font-semibold text-brand-700 hover:underline"
+                      className="font-semibold text-brand-500 hover:underline"
                     >
                       {promotion.name} · {promotion.tenantName}
                     </Link>
                     {promotion.sponsored && <StatusBadge label="Publicidad" tone="warning" />}
                   </div>
-                  <p className="mt-0.5 text-slate-600">
+                  <p className="mt-0.5 text-ink-muted">
                     {promotion.type === 'PERCENTAGE'
                       ? `${promotion.value}% de descuento`
                       : promotion.type === 'FIXED_AMOUNT'
@@ -211,7 +211,7 @@ export function ConsumerExplorePage() {
                     {promotion.code ? ` · código ${promotion.code}` : ''}
                   </p>
                   {promotion.conditions && (
-                    <p className="mt-0.5 text-slate-500">{promotion.conditions}</p>
+                    <p className="mt-0.5 text-ink-soft">{promotion.conditions}</p>
                   )}
                 </li>
               ))}

@@ -1,12 +1,45 @@
 @import "tailwindcss";
 
+:root {
+  /* Fondos y superficies */
+  --bg-primary: #080d11;
+  --bg-secondary: #0e1b24;
+  --border-subtle: #1c2e3a;
+
+  /* Colores de marca */
+  --brand-primary: #53a8dc;
+  --brand-light: #85c7ee;
+  --brand-dark: #2a72a3;
+
+  /* Acentos */
+  --accent-gold: #f4c44e;
+  --accent-glow: #e5a93b;
+
+  /* Tipografía */
+  --text-primary: #ffffff;
+  --text-secondary: #cbd5e1;
+}
+
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
+  --color-surface: #080d11;
+  --color-surface-raised: #0e1b24;
+  --color-surface-hover: #10222e;
+  --color-line: #1c2e3a;
+
+  --color-ink: #ffffff;
+  --color-ink-muted: #cbd5e1;
+  --color-ink-soft: #94a3b8;
+
+  --color-gold: #f4c44e;
+  --color-gold-glow: #e5a93b;
+
+  --color-brand-50: #102a3a;
+  --color-brand-100: #163a4f;
+  --color-brand-200: #2f6f96;
+  --color-brand-500: #53a8dc;
+  --color-brand-600: #85c7ee;
+  --color-brand-700: #2a72a3;
+  --color-brand-800: #1f5a84;
 }
 
 @layer base {
@@ -14,6 +47,11 @@
   body {
     max-width: 100%;
     overflow-x: clip;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-primary);
   }
 
   body {
@@ -24,5 +62,54 @@
       "Segoe UI",
       Roboto,
       sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: rgba(83, 168, 220, 0.35);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    background-color: #0b151c;
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
+  }
+
+  option {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--brand-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(83, 168, 220, 0.6);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e3442;
+    border-radius: 999px;
   }
 }

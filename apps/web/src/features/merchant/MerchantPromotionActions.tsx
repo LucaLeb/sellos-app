@@ -5,7 +5,7 @@ import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 const TYPE_LABELS: Record<string, string> = {
   PERCENTAGE: 'Porcentaje',
@@ -93,16 +93,16 @@ export function MerchantPromotionActions({
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section className="space-y-3 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
       <div>
-        <h2 className="text-base font-bold text-slate-900">Promociones y cupones</h2>
-        <p className="mt-1 text-xs text-slate-600">
+        <h2 className="text-base font-bold text-ink">Promociones y cupones</h2>
+        <p className="mt-1 text-xs text-ink-muted">
           Aplicá una promoción vigente al cliente identificado. Cada canje queda auditado.
         </p>
       </div>
 
       <div className="max-w-xs">
-        <label htmlFor="promo-purchase" className="block text-xs font-semibold text-slate-800">
+        <label htmlFor="promo-purchase" className="block text-xs font-semibold text-ink">
           Importe de compra (si aplica)
         </label>
         <input
@@ -117,12 +117,12 @@ export function MerchantPromotionActions({
       </div>
 
       {errorMessage && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           {errorMessage}
         </div>
       )}
       {successMessage && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
           {successMessage}
         </div>
       )}
@@ -131,10 +131,10 @@ export function MerchantPromotionActions({
         {promotions.map((promotion) => (
           <li
             key={promotion.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-xs"
           >
             <span>
-              <strong className="font-medium text-slate-800">{promotion.name}</strong>
+              <strong className="font-medium text-ink">{promotion.name}</strong>
               {' · '}
               {TYPE_LABELS[promotion.type] ?? promotion.type}
               {promotion.value !== null ? ` ${promotion.value}` : ''}
@@ -147,7 +147,7 @@ export function MerchantPromotionActions({
               type="button"
               onClick={() => void redeem(promotion)}
               disabled={busy}
-              className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-50"
+              className="rounded-lg border border-brand-500/30 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-500 hover:bg-brand-100 disabled:opacity-50"
             >
               Canjear
             </button>
@@ -156,7 +156,7 @@ export function MerchantPromotionActions({
       </ul>
 
       {promotions.some((p) => p.maxPerUser === 1) && (
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-ink-soft">
           <StatusBadge label="Límite por consumidor aplicado" tone="neutral" />
         </p>
       )}

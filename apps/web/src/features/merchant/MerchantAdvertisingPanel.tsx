@@ -35,24 +35,24 @@ export function MerchantAdvertisingPanel({ tenantId }: { tenantId: string }) {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-base font-bold text-slate-900">Publicidad contratada</h2>
-        <p className="mt-1 text-xs text-slate-600">
+      <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+        <h2 className="text-base font-bold text-ink">Publicidad contratada</h2>
+        <p className="mt-1 text-xs text-ink-muted">
           Los espacios destacados y campañas son gestionados por la plataforma. Acá ves el
           estado y las métricas de las campañas asignadas a tu comercio.
         </p>
       </section>
 
       {loading ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
           Cargando campañas...
         </p>
       ) : errorMessage ? (
-        <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <p role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
           {errorMessage}
         </p>
       ) : campaigns.length === 0 ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
           Todavía no hay campañas publicitarias asignadas.
         </p>
       ) : (
@@ -60,12 +60,12 @@ export function MerchantAdvertisingPanel({ tenantId }: { tenantId: string }) {
           {campaigns.map((campaign) => (
             <article
               key={campaign.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">{campaign.name}</h3>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <h3 className="text-sm font-bold text-ink">{campaign.name}</h3>
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Ubicación: {campaign.placement}
                     {campaign.startsAt
                       ? ` · desde ${new Date(campaign.startsAt).toLocaleDateString('es-AR')}`
@@ -80,7 +80,7 @@ export function MerchantAdvertisingPanel({ tenantId }: { tenantId: string }) {
                   tone={campaign.status === 'ACTIVE' ? 'success' : 'warning'}
                 />
               </div>
-              <div className="mt-2 flex gap-4 text-xs text-slate-700">
+              <div className="mt-2 flex gap-4 text-xs text-ink-muted">
                 <span>
                   Impresiones: <strong>{campaign.impressions}</strong>
                 </span>

@@ -4,7 +4,7 @@ import type { TenantCategorySummary } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/authContextStore';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 export function MerchantRegistrationForm() {
   const { merchantApi, refreshProfile } = useAuth();
@@ -74,11 +74,11 @@ export function MerchantRegistrationForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
     >
       <div>
-        <h2 className="text-base font-bold text-slate-900">Registrar mi comercio</h2>
-        <p className="mt-1 text-xs text-slate-600">
+        <h2 className="text-base font-bold text-ink">Registrar mi comercio</h2>
+        <p className="mt-1 text-xs text-ink-muted">
           Solicitá el alta del comercio. Quedará en estado <strong>PENDING</strong> hasta
           que un superadministrador lo apruebe.
         </p>
@@ -86,7 +86,7 @@ export function MerchantRegistrationForm() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="register-name" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="register-name" className="block text-xs font-semibold text-ink">
             Nombre del comercio
           </label>
           <input
@@ -98,7 +98,7 @@ export function MerchantRegistrationForm() {
           />
         </div>
         <div>
-          <label htmlFor="register-category" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="register-category" className="block text-xs font-semibold text-ink">
             Categoría
           </label>
           <select
@@ -116,7 +116,7 @@ export function MerchantRegistrationForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="register-phone" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="register-phone" className="block text-xs font-semibold text-ink">
             Teléfono público
           </label>
           <input
@@ -128,7 +128,7 @@ export function MerchantRegistrationForm() {
           />
         </div>
         <div>
-          <label htmlFor="register-address" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="register-address" className="block text-xs font-semibold text-ink">
             Dirección
           </label>
           <input
@@ -140,7 +140,7 @@ export function MerchantRegistrationForm() {
           />
         </div>
         <div>
-          <label htmlFor="register-city" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="register-city" className="block text-xs font-semibold text-ink">
             Ciudad
           </label>
           <input
@@ -154,7 +154,7 @@ export function MerchantRegistrationForm() {
         <div className="sm:col-span-2">
           <label
             htmlFor="register-description"
-            className="block text-xs font-semibold text-slate-800"
+            className="block text-xs font-semibold text-ink"
           >
             Descripción
           </label>
@@ -169,12 +169,12 @@ export function MerchantRegistrationForm() {
       </div>
 
       {errorMessage && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           {errorMessage}
         </div>
       )}
       {successMessage && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
           {successMessage}
         </div>
       )}

@@ -77,26 +77,26 @@ export function ConsumerCardsPage() {
   return (
     <ConsumerLayout>
       <div className="space-y-4">
-        <header className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <header className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Mis tarjetas</h1>
+            <h1 className="text-xl font-bold text-ink">Mis tarjetas</h1>
             <StatusBadge
               label={isAuthenticated ? 'Sesión activa' : 'Requiere cuenta'}
               tone={isAuthenticated ? 'success' : 'warning'}
             />
           </div>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-muted">
             Cada comercio administra sus propios sellos, puntos y premios de manera
             aislada. Los saldos nunca se comparten ni se mezclan entre comercios.
           </p>
         </header>
 
         {!isAuthenticated ? (
-          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
-            <h2 className="text-sm font-semibold text-amber-900">
+          <section className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-amber-200">
               Iniciá sesión para vincular tus tarjetas
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-amber-800">
+            <p className="mt-1 text-xs leading-relaxed text-amber-200">
               Podés navegar libremente sin cuenta, pero para consultar o acumular sellos
               y puntos necesitás identificarte con tu número de teléfono.
             </p>
@@ -108,19 +108,19 @@ export function ConsumerCardsPage() {
             </Link>
           </section>
         ) : isLoading || loading ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          <section className="rounded-2xl border border-line bg-surface-raised p-5 text-sm text-ink-muted">
             Cargando tarjetas...
           </section>
         ) : errorMessage ? (
-          <section role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
+          <section role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-300">
             {errorMessage}
           </section>
         ) : accounts.length === 0 ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="text-sm font-semibold text-slate-900">
+          <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+            <h2 className="text-sm font-semibold text-ink">
               Todavía no tenés tarjetas activas
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Visitá un comercio adherido y mostrá tu QR para que el personal acredite tu
               primer sello o puntos.
             </p>
@@ -144,13 +144,13 @@ export function ConsumerCardsPage() {
               return (
                 <article
                   key={account.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+                  className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs text-slate-500">{tenant.name}</p>
-                      <h2 className="text-base font-bold text-slate-900">{program.name}</h2>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="text-xs text-ink-soft">{tenant.name}</p>
+                      <h2 className="text-base font-bold text-ink">{program.name}</h2>
+                      <p className="mt-0.5 text-xs text-ink-muted">
                         {isStamps ? 'Tarjeta por sellos' : 'Programa por puntos'}
                       </p>
                     </div>
@@ -164,28 +164,28 @@ export function ConsumerCardsPage() {
                   </div>
 
                   {nextTier && tierProgress !== null && (
-                    <p className="mt-2 text-xs text-slate-600">
+                    <p className="mt-2 text-xs text-ink-muted">
                       Progreso a {nextTier.name}: {tierProgress}%
                     </p>
                   )}
 
                   {isStamps && required > 0 && (
                     <div className="mt-3">
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-hover">
                         <div
-                          className="h-full rounded-full bg-brand-600"
+                          className="h-full rounded-full bg-brand-500"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-ink-muted">
                         {account.stampsBalance} de {required} sellos para completar la tarjeta.
                       </p>
                     </div>
                   )}
 
                   {rewards.length > 0 && (
-                    <div className="mt-3 border-t border-slate-100 pt-3">
-                      <p className="text-xs font-semibold text-slate-700">
+                    <div className="mt-3 border-t border-line pt-3">
+                      <p className="text-xs font-semibold text-ink-muted">
                         Recompensas del comercio
                       </p>
                       <ul className="mt-1.5 space-y-1">
@@ -196,10 +196,10 @@ export function ConsumerCardsPage() {
                           return (
                             <li
                               key={reward.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-xs"
                             >
-                              <span className="font-medium text-slate-800">{reward.name}</span>
-                              <span className={available ? 'text-emerald-700' : 'text-slate-500'}>
+                              <span className="font-medium text-ink">{reward.name}</span>
+                              <span className={available ? 'text-emerald-300' : 'text-ink-soft'}>
                                 {isStamps
                                   ? `${reward.costStamps} sellos`
                                   : `${reward.costPoints} puntos`}
@@ -214,7 +214,7 @@ export function ConsumerCardsPage() {
 
                   <Link
                     to="/mi-qr"
-                    className="mt-3 inline-block text-xs font-semibold text-brand-700 hover:underline"
+                    className="mt-3 inline-block text-xs font-semibold text-brand-500 hover:underline"
                   >
                     Mostrar mi QR para acreditar →
                   </Link>
@@ -225,21 +225,21 @@ export function ConsumerCardsPage() {
         )}
 
         {isAuthenticated && !loading && promotions.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Promociones y cupones</h2>
-            <p className="mt-1 text-xs text-slate-600">
+          <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+            <h2 className="text-sm font-semibold text-ink">Promociones y cupones</h2>
+            <p className="mt-1 text-xs text-ink-muted">
               Mostrá tu QR en el comercio y pedí que apliquen la promoción.
             </p>
             <ul className="mt-2 space-y-2">
               {promotions.slice(0, 20).map((promotion) => (
-                <li key={promotion.id} className="rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                <li key={promotion.id} className="rounded-xl bg-surface px-3 py-2 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-ink">
                       {promotion.name} · {promotion.tenantName}
                     </span>
                     {promotion.code && <StatusBadge label={`Código ${promotion.code}`} tone="brand" />}
                   </div>
-                  <p className="mt-0.5 text-slate-600">
+                  <p className="mt-0.5 text-ink-muted">
                     {promotion.type === 'PERCENTAGE'
                       ? `${promotion.value}% de descuento`
                       : promotion.type === 'FIXED_AMOUNT'
@@ -252,7 +252,7 @@ export function ConsumerCardsPage() {
                       : ''}
                   </p>
                   {promotion.conditions && (
-                    <p className="mt-0.5 text-slate-500">{promotion.conditions}</p>
+                    <p className="mt-0.5 text-ink-soft">{promotion.conditions}</p>
                   )}
                 </li>
               ))}
@@ -261,19 +261,19 @@ export function ConsumerCardsPage() {
         )}
 
         {isAuthenticated && !loading && transactions.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Historial reciente</h2>
-            <ul className="mt-2 divide-y divide-slate-100">
+          <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
+            <h2 className="text-sm font-semibold text-ink">Historial reciente</h2>
+            <ul className="mt-2 divide-y divide-line">
               {transactions.slice(0, 20).map((transaction) => (
                 <li key={transaction.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
                   <div>
-                    <p className="font-medium text-slate-800">
+                    <p className="font-medium text-ink">
                       {TRANSACTION_LABELS[transaction.type] ?? transaction.type}
                       {transaction.programName ? ` · ${transaction.programName}` : ''}
                     </p>
-                    <p className="text-slate-500">{formatDate(transaction.createdAt)}</p>
+                    <p className="text-ink-soft">{formatDate(transaction.createdAt)}</p>
                   </div>
-                  <span className="font-semibold text-slate-700">
+                  <span className="font-semibold text-ink-muted">
                     {transaction.stampsDelta !== 0 &&
                       `${transaction.stampsDelta > 0 ? '+' : ''}${transaction.stampsDelta} sellos`}
                     {transaction.pointsDelta !== 0 &&

@@ -34,7 +34,7 @@ interface BranchFormState {
 }
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 function defaultHours(): DayHours[] {
   return Array.from({ length: 7 }, () => ({
@@ -277,20 +277,20 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
       >
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold text-ink">
             {editingId ? 'Editar sucursal' : 'Nueva sucursal'}
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-ink-muted">
             Cada sucursal puede tener su propio domicilio y horarios de atención.
           </p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="branch-name" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="branch-name" className="block text-xs font-semibold text-ink">
               Nombre
             </label>
             <input
@@ -302,7 +302,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
             />
           </div>
           <div>
-            <label htmlFor="branch-address" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="branch-address" className="block text-xs font-semibold text-ink">
               Dirección
             </label>
             <input
@@ -314,7 +314,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
             />
           </div>
           <div>
-            <label htmlFor="branch-city" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="branch-city" className="block text-xs font-semibold text-ink">
               Ciudad
             </label>
             <input
@@ -326,7 +326,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
             />
           </div>
           <div>
-            <label htmlFor="branch-province" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="branch-province" className="block text-xs font-semibold text-ink">
               Provincia
             </label>
             <input
@@ -338,7 +338,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
             />
           </div>
           <div>
-            <label htmlFor="branch-phone" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="branch-phone" className="block text-xs font-semibold text-ink">
               Teléfono
             </label>
             <input
@@ -349,31 +349,31 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
               className={inputClass}
             />
           </div>
-          <label className="flex items-center gap-2 self-end text-xs font-medium text-slate-700">
+          <label className="flex items-center gap-2 self-end text-xs font-medium text-ink-muted">
             <input
               type="checkbox"
               checked={form.isPrimary}
               onChange={(event) => update('isPrimary', event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-brand-700"
+              className="h-4 w-4 rounded border-line text-brand-500"
             />
             Sucursal principal
           </label>
         </div>
 
-        <fieldset className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <legend className="px-1 text-xs font-semibold text-slate-700">
+        <fieldset className="rounded-xl border border-line bg-surface p-3">
+          <legend className="px-1 text-xs font-semibold text-ink-muted">
             Horarios de atención
           </legend>
           <div className="mt-2 space-y-2">
             {form.hours.map((hour, index) => (
               <div key={DAY_LABELS[index]} className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="w-20 font-medium text-slate-700">{DAY_LABELS[index]}</span>
-                <label className="flex items-center gap-1.5 text-slate-600">
+                <span className="w-20 font-medium text-ink-muted">{DAY_LABELS[index]}</span>
+                <label className="flex items-center gap-1.5 text-ink-muted">
                   <input
                     type="checkbox"
                     checked={hour.isClosed}
                     onChange={(event) => updateHour(index, { isClosed: event.target.checked })}
-                    className="h-4 w-4 rounded border-slate-300 text-brand-700"
+                    className="h-4 w-4 rounded border-line text-brand-500"
                   />
                   Cerrado
                 </label>
@@ -383,16 +383,16 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
                   value={hour.opens}
                   disabled={hour.isClosed}
                   onChange={(event) => updateHour(index, { opens: event.target.value })}
-                  className="rounded-lg border border-slate-300 px-2 py-1 text-xs disabled:opacity-50"
+                  className="rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-50"
                 />
-                <span className="text-slate-400">a</span>
+                <span className="text-ink-soft">a</span>
                 <input
                   type="time"
                   aria-label={`Cierre ${DAY_LABELS[index]}`}
                   value={hour.closes}
                   disabled={hour.isClosed}
                   onChange={(event) => updateHour(index, { closes: event.target.value })}
-                  className="rounded-lg border border-slate-300 px-2 py-1 text-xs disabled:opacity-50"
+                  className="rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-50"
                 />
               </div>
             ))}
@@ -400,12 +400,12 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
         </fieldset>
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
             {errorMessage}
           </div>
         )}
         {successMessage && (
-          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+          <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
             {successMessage}
           </div>
         )}
@@ -422,7 +422,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink-muted transition hover:bg-surface-hover"
             >
               Cancelar edición
             </button>
@@ -431,27 +431,27 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
       </form>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-ink">
           Sucursales ({branches.length})
         </h2>
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Cargando sucursales...
           </p>
         ) : branches.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Todavía no hay sucursales cargadas.
           </p>
         ) : (
           branches.map((branch) => (
             <article
               key={branch.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">{branch.name}</h3>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <h3 className="text-sm font-bold text-ink">{branch.name}</h3>
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     {branch.addressLine}
                     {branch.city ? `, ${branch.city}` : ''}
                     {branch.phone ? ` · ${branch.phone}` : ''}
@@ -466,13 +466,13 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
                 </div>
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                 {branch.businessHours.length === 0 ? (
                   <span>Sin horarios cargados</span>
                 ) : (
                   branch.businessHours.map((hour) => (
                     <span key={hour.id}>
-                      <strong className="font-medium text-slate-700">
+                      <strong className="font-medium text-ink-muted">
                         {DAY_LABELS[hour.dayOfWeek] ?? hour.dayOfWeek}
                       </strong>{' '}
                       {hour.isClosed
@@ -483,11 +483,11 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
                 <button
                   type="button"
                   onClick={() => startEdit(branch)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-hover"
                 >
                   Editar
                 </button>
@@ -495,7 +495,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
                   <button
                     type="button"
                     onClick={() => void handleMakePrimary(branch.id)}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-hover"
                   >
                     Marcar principal
                   </button>
@@ -504,7 +504,7 @@ export function MerchantBranchesPanel({ tenantId }: MerchantBranchesPanelProps) 
                   <button
                     type="button"
                     onClick={() => void handleDeactivate(branch.id)}
-                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                    className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
                   >
                     Desactivar
                   </button>

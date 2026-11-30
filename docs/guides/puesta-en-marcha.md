@@ -97,7 +97,30 @@ No hay endpoint público para crear un superadmin. Crearlo una vez desde `apps/a
 
 ```powershell
 cd apps/api
-node --env-file=../../.env -e "const { PrismaClient } = require('@prisma/client'); const argon2 = require('argon2'); (async () => { const prisma = new PrismaClient(); const email = 'superadmin@selloskravix.com'; const passwordHash = await argon2.hash('CambiaEstaClave!123', { type: argon2.argon2id }); await prisma.user.upsert({ where: { email }, update: { passwordHash, isPlatformAdmin: true, status: 'ACTIVE' }, create: { email, fullName: 'Superadmin', passwordHash, isPlatformAdmin: true, status: 'ACTIVE' } }); console.log('Superadmin listo:', email); await prisma.$disconnect(); })().catch((e) => { console.error(e); process.exit(1); });"
+$jsCode = @'
+const { PrismaClient } = require('@prisma/client');
+const argon2 = require('argon2');
+
+(async () => {
+  const prisma = new PrismaClient();
+  const email = 'superadmin@selloskravix.com';
+  const passwordHash = await argon2.hash('Teff1982*', { type: argon2.argon2id });
+
+  await prisma.user.upsert({
+    where: { email },
+    update: { passwordHash, isPlatformAdmin: true, status: 'ACTIVE' },
+    create: { email, fullName: 'Superadmin', passwordHash, isPlatformAdmin: true, status: 'ACTIVE' }
+  });
+
+  console.log('Superadmin listo:', email);
+  await prisma.$disconnect();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
+'@
+
+node --env-file=../../.env -e $jsCode
 cd ../..
 ```
 

@@ -11,7 +11,7 @@ import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 const TYPE_LABELS: Record<LoyaltyProgramType, string> = {
   STAMPS: 'Sellos',
@@ -150,11 +150,11 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
   }
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <article className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">{program.name}</h3>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <h3 className="text-sm font-bold text-ink">{program.name}</h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
             {TYPE_LABELS[program.type]} ·{' '}
             {program.type === 'STAMPS'
               ? `meta ${program.stampsRequired} sellos`
@@ -172,26 +172,26 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
             type="button"
             onClick={() => void toggleStatus()}
             disabled={busy}
-            className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink-muted hover:bg-surface-hover disabled:opacity-50"
           >
             {program.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}
           </button>
         </div>
       </div>
 
-      <div className="mt-3 border-t border-slate-100 pt-3">
-        <p className="text-xs font-semibold text-slate-700">Recompensas</p>
+      <div className="mt-3 border-t border-line pt-3">
+        <p className="text-xs font-semibold text-ink-muted">Recompensas</p>
         {rewards.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500">Sin recompensas configuradas.</p>
+          <p className="mt-1 text-xs text-ink-soft">Sin recompensas configuradas.</p>
         ) : (
           <ul className="mt-1.5 space-y-1">
             {rewards.map((reward) => (
               <li
                 key={reward.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-1.5 text-xs"
               >
-                <span className="font-medium text-slate-800">{reward.name}</span>
-                <span className="text-slate-600">
+                <span className="font-medium text-ink">{reward.name}</span>
+                <span className="text-ink-muted">
                   {program.type === 'STAMPS'
                     ? `${reward.costStamps} sellos`
                     : `${reward.costPoints} puntos`}
@@ -206,7 +206,7 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
 
         <form onSubmit={handleCreateReward} className="mt-2 flex flex-wrap items-end gap-2">
           <div className="min-w-40 flex-1">
-            <label className="block text-[11px] font-semibold text-slate-600" htmlFor={`reward-name-${program.id}`}>
+            <label className="block text-[11px] font-semibold text-ink-muted" htmlFor={`reward-name-${program.id}`}>
               Nueva recompensa
             </label>
             <input
@@ -214,11 +214,11 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div className="w-24">
-            <label className="block text-[11px] font-semibold text-slate-600" htmlFor={`reward-cost-${program.id}`}>
+            <label className="block text-[11px] font-semibold text-ink-muted" htmlFor={`reward-cost-${program.id}`}>
               Costo
             </label>
             <input
@@ -227,11 +227,11 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
               min={1}
               value={cost}
               onChange={(event) => setCost(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div className="w-24">
-            <label className="block text-[11px] font-semibold text-slate-600" htmlFor={`reward-stock-${program.id}`}>
+            <label className="block text-[11px] font-semibold text-ink-muted" htmlFor={`reward-stock-${program.id}`}>
               Stock
             </label>
             <input
@@ -241,7 +241,7 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
               placeholder="∞"
               value={stock}
               onChange={(event) => setStock(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <button
@@ -252,22 +252,22 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
             Agregar
           </button>
         </form>
-        {errorMessage && <p className="mt-1.5 text-xs text-rose-700">{errorMessage}</p>}
+        {errorMessage && <p className="mt-1.5 text-xs text-rose-300">{errorMessage}</p>}
       </div>
 
-      <div className="mt-3 border-t border-slate-100 pt-3">
-        <p className="text-xs font-semibold text-slate-700">Niveles</p>
+      <div className="mt-3 border-t border-line pt-3">
+        <p className="text-xs font-semibold text-ink-muted">Niveles</p>
         {tiers.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500">Sin niveles configurados.</p>
+          <p className="mt-1 text-xs text-ink-soft">Sin niveles configurados.</p>
         ) : (
           <ul className="mt-1.5 space-y-1">
             {tiers.map((tier) => (
               <li
                 key={tier.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-1.5 text-xs"
               >
-                <span className="font-medium text-slate-800">{tier.name}</span>
-                <span className="text-slate-600">
+                <span className="font-medium text-ink">{tier.name}</span>
+                <span className="text-ink-muted">
                   {program.type === 'STAMPS'
                     ? `${tier.minStamps} sellos`
                     : `${tier.minPoints} puntos`}
@@ -279,7 +279,7 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
         )}
         <form onSubmit={handleCreateTier} className="mt-2 flex flex-wrap items-end gap-2">
           <div className="min-w-32 flex-1">
-            <label className="block text-[11px] font-semibold text-slate-600" htmlFor={`tier-name-${program.id}`}>
+            <label className="block text-[11px] font-semibold text-ink-muted" htmlFor={`tier-name-${program.id}`}>
               Nuevo nivel
             </label>
             <input
@@ -287,11 +287,11 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
               type="text"
               value={tierName}
               onChange={(event) => setTierName(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div className="w-24">
-            <label className="block text-[11px] font-semibold text-slate-600" htmlFor={`tier-threshold-${program.id}`}>
+            <label className="block text-[11px] font-semibold text-ink-muted" htmlFor={`tier-threshold-${program.id}`}>
               Umbral
             </label>
             <input
@@ -300,11 +300,11 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
               min={0}
               value={tierThreshold}
               onChange={(event) => setTierThreshold(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <div className="min-w-32 flex-1">
-            <label className="block text-[11px] font-semibold text-slate-600" htmlFor={`tier-benefits-${program.id}`}>
+            <label className="block text-[11px] font-semibold text-ink-muted" htmlFor={`tier-benefits-${program.id}`}>
               Beneficios
             </label>
             <input
@@ -312,7 +312,7 @@ function ProgramCard({ tenantId, program, onChanged }: ProgramCardProps) {
               type="text"
               value={tierBenefits}
               onChange={(event) => setTierBenefits(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
             />
           </div>
           <button
@@ -411,11 +411,11 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
     <div className="space-y-4">
       <form
         onSubmit={handleCreate}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
       >
         <div>
-          <h2 className="text-base font-bold text-slate-900">Nuevo programa</h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <h2 className="text-base font-bold text-ink">Nuevo programa</h2>
+          <p className="mt-1 text-xs text-ink-muted">
             Configurá una tarjeta de sellos o un programa de puntos. Las recompensas se
             financian por el comercio.
           </p>
@@ -423,7 +423,7 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="program-name" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="program-name" className="block text-xs font-semibold text-ink">
               Nombre
             </label>
             <input
@@ -435,7 +435,7 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
             />
           </div>
           <div>
-            <label htmlFor="program-type" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="program-type" className="block text-xs font-semibold text-ink">
               Tipo
             </label>
             <select
@@ -451,7 +451,7 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
 
           {type === 'STAMPS' ? (
             <div>
-              <label htmlFor="program-stamps" className="block text-xs font-semibold text-slate-800">
+              <label htmlFor="program-stamps" className="block text-xs font-semibold text-ink">
                 Sellos para completar
               </label>
               <input
@@ -467,7 +467,7 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
           ) : (
             <>
               <div>
-                <label htmlFor="program-rate" className="block text-xs font-semibold text-slate-800">
+                <label htmlFor="program-rate" className="block text-xs font-semibold text-ink">
                   Puntos por unidad de moneda
                 </label>
                 <input
@@ -481,7 +481,7 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
                 />
               </div>
               <div>
-                <label htmlFor="program-min" className="block text-xs font-semibold text-slate-800">
+                <label htmlFor="program-min" className="block text-xs font-semibold text-ink">
                   Compra mínima (opcional)
                 </label>
                 <input
@@ -498,7 +498,7 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
           )}
 
           <div className="sm:col-span-2">
-            <label htmlFor="program-description" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="program-description" className="block text-xs font-semibold text-ink">
               Descripción (opcional)
             </label>
             <input
@@ -512,12 +512,12 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
         </div>
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
             {errorMessage}
           </div>
         )}
         {successMessage && (
-          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+          <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
             {successMessage}
           </div>
         )}
@@ -532,15 +532,15 @@ export function LoyaltyProgramsPanel({ tenantId }: { tenantId: string }) {
       </form>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-ink">
           Programas ({programs.length})
         </h2>
         {loading ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Cargando programas...
           </p>
         ) : programs.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
             Todavía no hay programas de fidelización.
           </p>
         ) : (

@@ -53,24 +53,24 @@ export function MerchantCustomersPanel({ tenantId }: { tenantId: string }) {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Clientes vinculados</h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <h2 className="text-base font-bold text-ink">Clientes vinculados</h2>
+            <p className="mt-1 text-xs text-ink-muted">
               Solo se muestran consumidores que ya tienen cuenta en algún programa de este
               comercio.
             </p>
           </div>
           <div>
-            <label htmlFor="customers-program" className="block text-xs font-semibold text-slate-800">
+            <label htmlFor="customers-program" className="block text-xs font-semibold text-ink">
               Programa
             </label>
             <select
               id="customers-program"
               value={programId}
               onChange={(event) => setProgramId(event.target.value)}
-              className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              className="mt-1 rounded-xl border border-line px-3 py-2 text-xs"
             >
               <option value="">Todos</option>
               {programs.map((program) => (
@@ -84,15 +84,15 @@ export function MerchantCustomersPanel({ tenantId }: { tenantId: string }) {
       </section>
 
       {loading ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
           Cargando clientes...
         </p>
       ) : errorMessage ? (
-        <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <p role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
           {errorMessage}
         </p>
       ) : customers.length === 0 ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-muted">
           Todavía no hay clientes vinculados.
         </p>
       ) : (
@@ -100,13 +100,13 @@ export function MerchantCustomersPanel({ tenantId }: { tenantId: string }) {
           {customers.map(({ account, program, user }) => (
             <article
               key={account.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface-raised p-4 text-sm shadow-xs"
             >
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">
+                <p className="truncate font-semibold text-ink">
                   {user.displayName || user.fullName || user.email || user.phone || 'Consumidor'}
                 </p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-ink-soft">
                   {user.email ?? user.phone ?? account.userId} · {program.name}
                 </p>
               </div>

@@ -267,7 +267,7 @@ export class AuthService {
           tenantMemberships: {
             include: {
               tenant: {
-                select: { id: true, slug: true, status: true },
+                select: { id: true, slug: true, name: true, status: true },
               },
             },
             orderBy: { createdAt: 'asc' },
@@ -313,7 +313,7 @@ export class AuthService {
             tenantMemberships: {
               include: {
                 tenant: {
-                  select: { id: true, slug: true, status: true },
+                  select: { id: true, slug: true, name: true, status: true },
                 },
               },
               orderBy: { createdAt: 'asc' },
@@ -340,7 +340,7 @@ export class AuthService {
             tenantMemberships: {
               include: {
                 tenant: {
-                  select: { id: true, slug: true, status: true },
+                  select: { id: true, slug: true, name: true, status: true },
                 },
               },
               orderBy: { createdAt: 'asc' },
@@ -423,6 +423,7 @@ export class AuthService {
       txResult.user.tenantMemberships.map((m) => ({
         tenantId: m.tenantId,
         tenantSlug: m.tenant.slug,
+        tenantName: m.tenant.name,
         tenantStatus: m.tenant.status,
         role: m.role,
         status: m.status,
@@ -458,7 +459,7 @@ export class AuthService {
           tenantMemberships: {
             include: {
               tenant: {
-                select: { id: true, slug: true, status: true },
+                select: { id: true, slug: true, name: true, status: true },
               },
             },
             orderBy: { createdAt: 'asc' },
@@ -475,7 +476,7 @@ export class AuthService {
             tenantMemberships: {
               include: {
                 tenant: {
-                  select: { id: true, slug: true, status: true },
+                  select: { id: true, slug: true, name: true, status: true },
                 },
               },
               orderBy: { createdAt: 'asc' },
@@ -557,6 +558,7 @@ export class AuthService {
       (m) => ({
         tenantId: m.tenantId,
         tenantSlug: m.tenant.slug,
+        tenantName: m.tenant.name,
         tenantStatus: m.tenant.status,
         role: m.role,
         status: m.status,

@@ -19,7 +19,7 @@ const EMPTY_FORM: ProfileFormState = {
 };
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
 function toForm(response: ConsumerProfileResponse): ProfileFormState {
   return {
@@ -104,7 +104,7 @@ export function ConsumerProfileForm() {
 
   if (loading) {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 text-sm text-ink-muted">
         Cargando perfil de consumidor...
       </section>
     );
@@ -114,12 +114,12 @@ export function ConsumerProfileForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Datos de consumidor</h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <h2 className="text-sm font-semibold text-ink">Datos de consumidor</h2>
+          <p className="mt-1 text-xs text-ink-muted">
             Estos datos son privados y no se comparten con otros comercios.
           </p>
         </div>
@@ -130,14 +130,14 @@ export function ConsumerProfileForm() {
       </div>
 
       {phone && (
-        <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+        <p className="rounded-xl bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
           Teléfono de la cuenta: <strong>{phone}</strong>
         </p>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="consumer-fullname" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="consumer-fullname" className="block text-xs font-semibold text-ink">
             Nombre y apellido
           </label>
           <input
@@ -149,7 +149,7 @@ export function ConsumerProfileForm() {
           />
         </div>
         <div>
-          <label htmlFor="consumer-displayname" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="consumer-displayname" className="block text-xs font-semibold text-ink">
             Nombre para mostrar
           </label>
           <input
@@ -161,7 +161,7 @@ export function ConsumerProfileForm() {
           />
         </div>
         <div>
-          <label htmlFor="consumer-birthdate" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="consumer-birthdate" className="block text-xs font-semibold text-ink">
             Fecha de nacimiento
           </label>
           <input
@@ -173,7 +173,7 @@ export function ConsumerProfileForm() {
           />
         </div>
         <div>
-          <label htmlFor="consumer-city" className="block text-xs font-semibold text-slate-800">
+          <label htmlFor="consumer-city" className="block text-xs font-semibold text-ink">
             Ciudad
           </label>
           <input
@@ -187,12 +187,12 @@ export function ConsumerProfileForm() {
       </div>
 
       {errorMessage && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           {errorMessage}
         </div>
       )}
       {successMessage && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
           {successMessage}
         </div>
       )}
