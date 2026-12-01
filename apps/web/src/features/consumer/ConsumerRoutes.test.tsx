@@ -38,6 +38,12 @@ describe('ConsumerRoutes', () => {
           { status: 200 },
         );
       }
+      if (url.includes('/public/promotions')) {
+        return new Response(
+          JSON.stringify({ items: [], total: 0, page: 1, pageSize: 12 }),
+          { status: 200 },
+        );
+      }
       if (url.includes('/health/live')) {
         return new Response(
           JSON.stringify({ status: 'ok', timestamp: '2026-11-26T15:00:00Z' }),

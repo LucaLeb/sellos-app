@@ -69,6 +69,8 @@ OTP_PROVIDER=mock
 OTP_TTL_SECONDS=300
 OTP_MAX_ATTEMPTS=5
 
+GOOGLE_CLIENT_ID=
+
 QR_SIGNING_SECRET=un_secreto_largo_para_firmar_qr
 QR_TTL_SECONDS=60
 ```
@@ -77,6 +79,7 @@ Importante:
 
 - `JWT_ACCESS_SECRET` y `JWT_REFRESH_SECRET` deben ser distintos.
 - `OTP_PROVIDER=mock` solo funciona en `development`/`test`; en producción el arranque falla a propósito.
+- `VITE_GOOGLE_CLIENT_ID` se configura en `apps/web/.env` (copiá `apps/web/.env.example`), no en el `.env` de la raíz.
 - Nunca subas `.env` al repositorio.
 
 ## 5. Preparar la base, Prisma y dependencias compartidas
@@ -87,9 +90,27 @@ npm run prisma:migrate:deploy --workspace=@loyalty/api
 npm run prisma:migrate:status --workspace=@loyalty/api
 ```
 
-Resultado esperado: `Database schema is up to date!` y 5 migraciones aplicadas.
+Resultado esperado: `Database schema is up to date!` y 7 migraciones aplicadas.
 
 El primer `npm run build` también genera el cliente Prisma y compila los paquetes compartidos que consumen la API y la web.
+
+## 5.1 Poblar comercios, promociones y consumidor demo
+
+El seed es idempotente y está pensado solo para desarrollo/test:
+
+```powershell
+npm run db:seed
+```
+
+Crea categorías, seis comercios ficticios de Caleta Olivia, sus dueños, sucursales, programas de sellos, recompensas, niveles, promociones activas, campañas publicitarias y un consumidor demo con tarjetas.
+
+Credenciales locales por defecto:
+
+- Consumidor: `demo@kravix.test`
+- Contraseña: `KravixDemo2026!`
+- Owners: `dueno.cafedelpuerto@kravix.test`, `dueno.etrigal@kravix.test`, `dueno.aurora@kravix.test`, `dueno.neptuno@kravix.test`, `dueno.patitas@kravix.test`, `dueno.polar@kravix.test` (misma contraseña demo).
+
+Podés definir `SEED_DEMO_PASSWORD` para usar otra contraseña. El seed se bloquea si `NODE_ENV=production` salvo que se pase `SEED_ALLOW_PRODUCTION=true` de forma explícita.
 
 ## 6. Crear el primer superadministrador
 
@@ -126,6 +147,29 @@ cd ../..
 
 Cambiá email y contraseña antes de usarlo en un entorno real.
 
+## 6.1 Configurar Google OAuth
+
+Usamos el flujo **Sign in with Google con ID token**: el frontend recibe un ID token firmado y el backend lo valida. No hace falta Client Secret.
+
+1. Entrá a [Google Cloud Console](https://console.cloud.google.com/) y creá o seleccioná un proyecto.
+2. En **APIs y servicios → Pantalla de consentimiento de OAuth**:
+   - Tipo de usuario: **Externo** (para pruebas podés dejar la app en modo Testing y agregar test users).
+   - Completá nombre de la app, email de soporte y contacto del desarrollador.
+   - Scopes: `openid`, `email` y `profile`.
+3. En **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth**:
+   - Tipo de aplicación: **Aplicación web**.
+   - Orígenes JavaScript autorizados:
+     - `http://localhost:5173`
+     - `https://sellos.kravix.com.ar`
+   - No hace falta agregar URI de redirección para este flujo.
+4. Copiá el **Client ID** y configurá:
+   - En `.env` de la raíz: `GOOGLE_CLIENT_ID=...`
+   - En `apps/web/.env`: `VITE_GOOGLE_CLIENT_ID=...`
+5. Reiniciá API y web. Si falta el Client ID, el botón de Google no aparece y el login por email/contraseña sigue funcionando.
+6. Para producción, publicá la pantalla de consentimiento y agregá el dominio del túnel o dominio final en orígenes autorizados.
+
+Nunca pongas el Client Secret en el frontend ni lo commitees. El Client ID es público y puede estar en la configuración de la web.
+
 ## 7. Levantar la aplicación
 
 Abrí dos terminales:
@@ -159,13 +203,17 @@ URLs útiles:
 ### 8.2 Consumidor
 
 1. Entrá a http://localhost:5173/ingresar.
-2. Usá un teléfono E.164, por ejemplo `+5492974123456`.
-3. El código OTP aparece en la consola de la API:
-   `[MockOtpProvider] OTP dispatched ... code=123456`.
-4. Aceptá Términos y Privacidad y verificá el código.
-5. En `/perfil` podés editar tus datos, ver tu teléfono verificado, tu código de referido y aplicar códigos de otros.
-6. En `/mi-qr` generá tu QR personal (vence en 60 s y es de un solo uso).
-7. En `/tarjetas` verás saldos, niveles, recompensas, promociones e historial cuando el comercio acredite movimientos.
+2. Podés crear una cuenta con email y contraseña, o continuar con Google.
+3. Si el email ya está registrado, el backend devuelve un conflicto y no crea una cuenta duplicada.
+4. La cuenta nueva acepta Términos y Privacidad; las comunicaciones de marketing son opcionales.
+5. Para probar rápido podés usar el consumidor demo del seed: `demo@kravix.test` / `KravixDemo2026!`.
+6. En `/perfil` podés editar tus datos, ver tu email, tu código de referido y aplicar códigos de otros.
+7. En `/mi-qr` generá tu QR personal (vence en 60 s y es de un solo uso).
+8. En `/tarjetas` y en la home autenticada verás saldos, sellos, niveles, recompensas y promociones cuando el comercio acredite movimientos.
+
+> OTP sigue existiendo en el backend para pruebas y compatibilidad, pero ya no se ofrece en la UI del consumidor. No hay envío real de SMS/WhatsApp; el proveedor de mensajería sigue pendiente.
+
+> Limitaciones actuales: el registro con email/contraseña no envía un correo de verificación ni tiene recuperación de contraseña porque todavía no hay proveedor de email. Google sí valida el email. El acceso legacy por OTP queda solo para pruebas y soporte.
 
 ### 8.3 Alta de comercio por autoservicio
 

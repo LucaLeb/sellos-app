@@ -75,6 +75,10 @@ export class AppConfigService {
     return this.env.OTP_MAX_ATTEMPTS;
   }
 
+  get googleClientId(): string | undefined {
+    return this.env.GOOGLE_CLIENT_ID;
+  }
+
   get qrSigningSecret(): string {
     return this.env.QR_SIGNING_SECRET;
   }

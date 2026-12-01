@@ -3,6 +3,7 @@ import type {
   AdminCheckResponse,
   AuthMeResponse,
   AuthSessionResponse,
+  GoogleLoginDto,
   LogoutDto,
   LogoutResponse,
   OtpRequestDto,
@@ -11,6 +12,7 @@ import type {
   PasswordLoginDto,
   RefreshTokenDto,
   RefreshTokenResponse,
+  RegisterDto,
   TenantContextResponse,
 } from './types';
 
@@ -34,6 +36,22 @@ export function createAuthApi(client: HttpClient = defaultHttpClient) {
 
     loginWithPassword(payload: PasswordLoginDto): Promise<AuthSessionResponse> {
       return client.request<AuthSessionResponse>('/auth/login', {
+        method: 'POST',
+        body: payload,
+        skipAuthRefresh: true,
+      });
+    },
+
+    registerWithPassword(payload: RegisterDto): Promise<AuthSessionResponse> {
+      return client.request<AuthSessionResponse>('/auth/register', {
+        method: 'POST',
+        body: payload,
+        skipAuthRefresh: true,
+      });
+    },
+
+    loginWithGoogle(payload: GoogleLoginDto): Promise<AuthSessionResponse> {
+      return client.request<AuthSessionResponse>('/auth/google', {
         method: 'POST',
         body: payload,
         skipAuthRefresh: true,

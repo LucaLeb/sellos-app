@@ -1,27 +1,57 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { normalizePhoneInput } from '@loyalty/shared-utils';
-import { isValidE164Phone } from '@loyalty/validation';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ConsumerLayout } from '../../app/layouts/ConsumerLayout';
 import { ApiError } from '../../shared/api/httpClient';
 import type { ConsentInput } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/authContextStore';
+import { GoogleSignInButton } from '../../shared/ui/GoogleSignInButton';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 
 const CONSENT_VERSION = '1.0';
 
+type AuthTab = 'login' | 'register';
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function errorMessageFor(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) {
+    return fallback;
+  }
+  if (error.status === 409) {
+    return 'Ese email ya tiene una cuenta. Probá ingresando con tu contraseña.';
+  }
+  if (error.status === 401) {
+    return 'El email o la contraseña no son correctos.';
+  }
+  if (error.status === 429) {
+    return 'Demasiados intentos. Esperá unos minutos antes de reintentar.';
+  }
+  if (error.status === 503) {
+    return 'Google no está configurado en este entorno. Usá email y contraseña.';
+  }
+  return error.message;
+}
+
 export function ConsumerLoginPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, requestOtp, verifyOtp } = useAuth();
+  const [searchParams] = useSearchParams();
+  const {
+    isAuthenticated,
+    loginWithPassword,
+    registerWithPassword,
+    loginWithGoogle,
+  } = useAuth();
 
-  const [step, setStep] = useState<'phone' | 'verify'>('phone');
-  const [rawPhone, setRawPhone] = useState('');
-  const [normalizedPhone, setNormalizedPhone] = useState('');
-  const [expiresInSeconds, setExpiresInSeconds] = useState<number | null>(null);
-  const [code, setCode] = useState('');
+  const [tab, setTab] = useState<AuthTab>(
+    searchParams.get('mode') === 'register' ? 'register' : 'login',
+  );
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [fullName, setFullName] = useState('');
 
-  // Ley 25.326: TERMS y PRIVACY requeridos por separado; MARKETING opcional y desmarcado por defecto.
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [acceptedMarketing, setAcceptedMarketing] = useState(false);
@@ -29,109 +59,150 @@ export function ConsumerLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  async function handleRequestOtp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrorMessage(null);
+  const googleClientId = (
+    import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+  )?.trim();
 
-    const normalized = normalizePhoneInput(rawPhone);
-    if (!isValidE164Phone(normalized)) {
-      setErrorMessage(
-        'Ingresá un teléfono válido en formato internacional E.164 (por ejemplo +5492974123456).',
-      );
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const response = await requestOtp({
-        phone: normalized,
-        purpose: 'AUTH',
-      });
-      setNormalizedPhone(normalized);
-      setExpiresInSeconds(response.expiresInSeconds);
-      setStep('verify');
-    } catch (error) {
-      if (error instanceof ApiError) {
-        if (error.status === 429) {
-          setErrorMessage(
-            'Alcanzaste el límite de solicitudes de código. Esperá unos minutos e intentá nuevamente.',
-          );
-        } else {
-          setErrorMessage(error.message);
-        }
-      } else {
-        setErrorMessage('No pudimos solicitar el código OTP.');
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleVerifyOtp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrorMessage(null);
-
-    const trimmedCode = code.trim();
-    if (trimmedCode.length < 4) {
-      setErrorMessage('Ingresá el código OTP recibido en tu teléfono.');
-      return;
-    }
-
-    if (!acceptedTerms || !acceptedPrivacy) {
-      setErrorMessage(
-        'Para continuar debés aceptar los Términos y Condiciones y la Política de Privacidad.',
-      );
-      return;
-    }
-
-    const consents: ConsentInput[] = [
+  function consents(): ConsentInput[] {
+    return [
       { scope: 'TERMS', version: CONSENT_VERSION, granted: acceptedTerms },
       { scope: 'PRIVACY', version: CONSENT_VERSION, granted: acceptedPrivacy },
       { scope: 'MARKETING', version: CONSENT_VERSION, granted: acceptedMarketing },
     ];
+  }
+
+  function validateRegisterForm(): string | null {
+    if (!isValidEmail(email.trim())) {
+      return 'Ingresá un email válido.';
+    }
+    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      return 'La contraseña debe tener al menos 10 caracteres, una letra y un número.';
+    }
+    if (password !== passwordConfirmation) {
+      return 'Las contraseñas no coinciden.';
+    }
+    if (!acceptedTerms || !acceptedPrivacy) {
+      return 'Para crear tu cuenta debés aceptar Términos y Condiciones y la Política de Privacidad.';
+    }
+    return null;
+  }
+
+  function validateLoginForm(): string | null {
+    if (!isValidEmail(email.trim())) {
+      return 'Ingresá el email de tu cuenta.';
+    }
+    if (password.length === 0) {
+      return 'Ingresá tu contraseña.';
+    }
+    return null;
+  }
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage(null);
+    const validation = validateLoginForm();
+    if (validation) {
+      setErrorMessage(validation);
+      return;
+    }
 
     setSubmitting(true);
     try {
-      await verifyOtp({
-        phone: normalizedPhone,
-        code: trimmedCode,
-        purpose: 'AUTH',
-        fullName: fullName.trim() || undefined,
-        consents,
+      await loginWithPassword({
+        identifier: email.trim().toLowerCase(),
+        password,
       });
-      navigate('/perfil', { replace: true });
+      navigate('/', { replace: true });
     } catch (error) {
-      if (error instanceof ApiError) {
-        if (error.status === 401) {
-          setErrorMessage(
-            'El código ingresado es incorrecto, expiró o ya fue utilizado.',
-          );
-        } else if (error.status === 429) {
-          setErrorMessage(
-            'Superaste el máximo de intentos permitidos. Solicitá un nuevo código más tarde.',
-          );
-        } else {
-          setErrorMessage(error.message);
-        }
+      setErrorMessage(
+        errorMessageFor(error, 'No pudimos iniciar sesión. Intentá nuevamente.'),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage(null);
+    const validation = validateRegisterForm();
+    if (validation) {
+      setErrorMessage(validation);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await registerWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+        ...(fullName.trim() ? { fullName: fullName.trim() } : {}),
+        consents: consents(),
+      });
+      navigate('/', { replace: true });
+    } catch (error) {
+      setErrorMessage(
+        errorMessageFor(
+          error,
+          'No pudimos crear tu cuenta. Revisá los datos e intentá nuevamente.',
+        ),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleCredential(credential: string) {
+    setErrorMessage(null);
+
+    if (tab === 'register' && (!acceptedTerms || !acceptedPrivacy)) {
+      setErrorMessage(
+        'Para crear tu cuenta con Google debés aceptar Términos y Condiciones y la Política de Privacidad.',
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await loginWithGoogle({
+        credential,
+        ...(tab === 'register' ? { consents: consents() } : {}),
+      });
+      navigate('/', { replace: true });
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        error.status === 400 &&
+        tab === 'login'
+      ) {
+        setErrorMessage(
+          'Si es tu primera vez con Google, creá tu cuenta desde la pestaña "Crear cuenta".',
+        );
       } else {
-        setErrorMessage('No pudimos verificar el código OTP.');
+        setErrorMessage(
+          errorMessageFor(error, 'No pudimos validar tu cuenta de Google.'),
+        );
       }
     } finally {
       setSubmitting(false);
     }
   }
+
+  const inputClass =
+    'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
 
   return (
     <ConsumerLayout>
       <div className="mx-auto max-w-lg space-y-4">
         <header className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl font-bold text-ink">Ingresar como consumidor</h1>
-            <StatusBadge label="Acceso por teléfono (OTP)" tone="brand" />
+            <h1 className="text-xl font-bold text-ink">
+              Ingresar o crear tu cuenta
+            </h1>
+            <StatusBadge label="Email / Google" tone="brand" />
           </div>
           <p className="mt-2 text-sm text-ink-muted">
-            Usá tu número celular para crear tu cuenta o iniciar sesión sin recordar
-            contraseñas.
+            Entrá con tu email y contraseña, o continuá con Google.
           </p>
         </header>
 
@@ -150,178 +221,239 @@ export function ConsumerLoginPage() {
               Ir a Mi Perfil
             </Link>
           </section>
-        ) : step === 'phone' ? (
-          <form
-            onSubmit={handleRequestOtp}
-            noValidate
-            className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-6"
-          >
-            <div>
-              <label
-                htmlFor="consumer-phone"
-                className="block text-sm font-semibold text-ink"
-              >
-                Número de teléfono (E.164)
-              </label>
-              <input
-                id="consumer-phone"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="+5492974123456"
-                value={rawPhone}
-                onChange={(event) => setRawPhone(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
-              />
-              <p className="mt-1.5 text-xs text-ink-soft">
-                Ejemplo para Caleta Olivia: <code>+549297...</code> (se quitan espacios y
-                guiones automáticamente).
-              </p>
-            </div>
-
-            {errorMessage && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
-              >
-                {errorMessage}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
-            >
-              {submitting ? 'Enviando código...' : 'Solicitar código OTP'}
-            </button>
-          </form>
         ) : (
-          <form
-            onSubmit={handleVerifyOtp}
-            noValidate
-            className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
-              <span>
-                Código enviado a <strong>{normalizedPhone}</strong>
-                {expiresInSeconds ? ` (vence en ${expiresInSeconds}s)` : ''}
-              </span>
+          <section className="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-6">
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
               <button
                 type="button"
                 onClick={() => {
-                  setStep('phone');
-                  setCode('');
+                  setTab('login');
                   setErrorMessage(null);
                 }}
-                className="font-semibold text-brand-500 hover:underline"
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                  tab === 'login'
+                    ? 'bg-brand-700 text-white'
+                    : 'text-ink-muted hover:bg-surface-hover'
+                }`}
               >
-                Cambiar teléfono
+                Ingresar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('register');
+                  setErrorMessage(null);
+                }}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                  tab === 'register'
+                    ? 'bg-brand-700 text-white'
+                    : 'text-ink-muted hover:bg-surface-hover'
+                }`}
+              >
+                Crear cuenta
               </button>
             </div>
 
-            <div>
-              <label
-                htmlFor="consumer-otp-code"
-                className="block text-sm font-semibold text-ink"
-              >
-                Código de verificación (OTP)
-              </label>
-              <input
-                id="consumer-otp-code"
-                name="code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="123456"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm tracking-widest text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
-              />
-            </div>
+            {tab === 'login' ? (
+              <form onSubmit={handleLogin} noValidate className="space-y-4">
+                <div>
+                  <label htmlFor="consumer-email" className="block text-sm font-semibold text-ink">
+                    Email
+                  </label>
+                  <input
+                    id="consumer-email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="tu@email.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    className={inputClass}
+                  />
+                </div>
 
-            <div>
-              <label
-                htmlFor="consumer-fullname"
-                className="block text-sm font-semibold text-ink"
-              >
-                Nombre y apellido <span className="font-normal text-ink-soft">(opcional)</span>
-              </label>
-              <input
-                id="consumer-fullname"
-                name="fullName"
-                type="text"
-                autoComplete="name"
-                placeholder="Ej. Sofía Martínez"
-                value={fullName}
-                onChange={(event) => setFullName(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
-              />
-            </div>
+                <div>
+                  <label htmlFor="consumer-password" className="block text-sm font-semibold text-ink">
+                    Contraseña
+                  </label>
+                  <input
+                    id="consumer-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="Tu contraseña"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className={inputClass}
+                  />
+                </div>
 
-            <fieldset className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
-              <legend className="px-1 text-xs font-semibold text-ink-muted">
-                Consentimientos (Ley 25.326)
-              </legend>
+                {errorMessage && (
+                  <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                    {errorMessage}
+                  </div>
+                )}
 
-              <label className="flex items-start gap-2.5 text-xs text-ink-muted">
-                <input
-                  type="checkbox"
-                  checked={acceptedTerms}
-                  onChange={(event) => setAcceptedTerms(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
-                />
-                <span>
-                  Acepto los <strong>Términos y Condiciones</strong> de uso de la
-                  plataforma (obligatorio).
-                </span>
-              </label>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
+                >
+                  {submitting ? 'Ingresando...' : 'Entrar'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} noValidate className="space-y-4">
+                <div>
+                  <label htmlFor="consumer-register-name" className="block text-sm font-semibold text-ink">
+                    Nombre y apellido <span className="font-normal text-ink-soft">(opcional)</span>
+                  </label>
+                  <input
+                    id="consumer-register-name"
+                    name="fullName"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Ej. Sofía Martínez"
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
+                    className={inputClass}
+                  />
+                </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-ink-muted">
-                <input
-                  type="checkbox"
-                  checked={acceptedPrivacy}
-                  onChange={(event) => setAcceptedPrivacy(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
-                />
-                <span>
-                  Acepto la <strong>Política de Privacidad</strong> y tratamiento de datos
-                  (obligatorio).
-                </span>
-              </label>
+                <div>
+                  <label htmlFor="consumer-register-email" className="block text-sm font-semibold text-ink">
+                    Email
+                  </label>
+                  <input
+                    id="consumer-register-email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="tu@email.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    className={inputClass}
+                  />
+                </div>
 
-              <label className="flex items-start gap-2.5 border-t border-line pt-2.5 text-xs text-ink-muted">
-                <input
-                  type="checkbox"
-                  checked={acceptedMarketing}
-                  onChange={(event) => setAcceptedMarketing(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
-                />
-                <span>
-                  Deseo recibir novedades y promociones comerciales (<strong>opcional</strong>
-                  : no condiciona el uso de tus tarjetas).
-                </span>
-              </label>
-            </fieldset>
+                <div>
+                  <label htmlFor="consumer-register-password" className="block text-sm font-semibold text-ink">
+                    Contraseña
+                  </label>
+                  <input
+                    id="consumer-register-password"
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="Mínimo 10 caracteres"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className={inputClass}
+                  />
+                  <p className="mt-1.5 text-xs text-ink-soft">
+                    Al menos 10 caracteres, una letra y un número.
+                  </p>
+                </div>
 
-            {errorMessage && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
-              >
-                {errorMessage}
-              </div>
+                <div>
+                  <label htmlFor="consumer-register-password-confirmation" className="block text-sm font-semibold text-ink">
+                    Repetir contraseña
+                  </label>
+                  <input
+                    id="consumer-register-password-confirmation"
+                    name="passwordConfirmation"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="Repetí tu contraseña"
+                    value={passwordConfirmation}
+                    onChange={(event) => setPasswordConfirmation(event.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+
+                <fieldset className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+                  <legend className="px-1 text-xs font-semibold text-ink-muted">
+                    Consentimientos (Ley 25.326)
+                  </legend>
+
+                  <label className="flex items-start gap-2.5 text-xs text-ink-muted">
+                    <input
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(event) => setAcceptedTerms(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
+                    />
+                    <span>
+                      Acepto los <strong>Términos y Condiciones</strong> de uso de la
+                      plataforma (obligatorio).
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 text-xs text-ink-muted">
+                    <input
+                      type="checkbox"
+                      checked={acceptedPrivacy}
+                      onChange={(event) => setAcceptedPrivacy(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
+                    />
+                    <span>
+                      Acepto la <strong>Política de Privacidad</strong> y tratamiento de
+                      datos (obligatorio).
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 border-t border-line pt-2.5 text-xs text-ink-muted">
+                    <input
+                      type="checkbox"
+                      checked={acceptedMarketing}
+                      onChange={(event) => setAcceptedMarketing(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-line text-brand-500"
+                    />
+                    <span>
+                      Deseo recibir novedades y promociones comerciales (<strong>opcional</strong>
+                      : no condiciona el uso de tus tarjetas).
+                    </span>
+                  </label>
+                </fieldset>
+
+                {errorMessage && (
+                  <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                    {errorMessage}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
+                >
+                  {submitting ? 'Creando cuenta...' : 'Crear mi cuenta'}
+                </button>
+              </form>
             )}
 
-            <button
-              type="submit"
+            <div className="flex items-center gap-3">
+              <span className="h-px flex-1 bg-line" />
+              <span className="text-[11px] font-medium text-ink-soft">o</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+
+            <GoogleSignInButton
+              clientId={googleClientId}
+              onCredential={(credential) => {
+                void handleGoogleCredential(credential);
+              }}
               disabled={submitting}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
-            >
-              {submitting ? 'Verificando...' : 'Confirmar código e ingresar'}
-            </button>
-          </form>
+            />
+
+            {!googleClientId && (
+              <p className="text-center text-[11px] text-ink-soft">
+                Google se habilita cuando configurás el Client ID en el entorno.
+              </p>
+            )}
+          </section>
         )}
       </div>
     </ConsumerLayout>

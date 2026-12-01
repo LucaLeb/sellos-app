@@ -29,6 +29,7 @@ import {
 } from './dto/otp-request.dto';
 import { AuthTokenResponseDto, OtpVerifyDto } from './dto/otp-verify.dto';
 import { RefreshDto, RefreshResponseDto } from './dto/refresh.dto';
+import { GoogleLoginDto, RegisterDto } from './dto/register.dto';
 
 function extractRequestMeta(req: Request): AuthRequestMeta {
   const userAgentHeader = req.headers['user-agent'];
@@ -64,6 +65,30 @@ export class AuthController {
     @Req() req: Request,
   ): Promise<AuthTokenResponseDto> {
     return this.authService.verifyOtp(dto, extractRequestMeta(req));
+  }
+
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Crear cuenta de consumidor con email y contraseña' })
+  @ApiOkResponse({ type: AuthTokenResponseDto })
+  register(
+    @Body() dto: RegisterDto,
+    @Req() req: Request,
+  ): Promise<AuthTokenResponseDto> {
+    return this.authService.register(dto, extractRequestMeta(req));
+  }
+
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Iniciar sesión con un ID token de Google' })
+  @ApiOkResponse({ type: AuthTokenResponseDto })
+  googleLogin(
+    @Body() dto: GoogleLoginDto,
+    @Req() req: Request,
+  ): Promise<AuthTokenResponseDto> {
+    return this.authService.loginWithGoogle(dto, extractRequestMeta(req));
   }
 
   @Post('login')

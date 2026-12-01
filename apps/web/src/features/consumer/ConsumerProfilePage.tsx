@@ -68,15 +68,15 @@ export function ConsumerProfilePage() {
               Todavía no iniciaste sesión
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Ingresá con tu teléfono por OTP para consultar tu cuenta, tus consentimientos
-              y administrar tus sesiones activas.
+              Ingresá con tu email y contraseña, o con Google, para consultar tu cuenta,
+              tus consentimientos y administrar tus sesiones activas.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 to="/ingresar"
                 className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
               >
-                Ingresar con teléfono
+                Ingresar o crear cuenta
               </Link>
               <Link
                 to="/comercio"

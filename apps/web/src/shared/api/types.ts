@@ -68,6 +68,18 @@ export interface PasswordLoginDto {
   password: string;
 }
 
+export interface RegisterDto {
+  email: string;
+  password: string;
+  fullName?: string;
+  consents: ConsentInput[];
+}
+
+export interface GoogleLoginDto {
+  credential: string;
+  consents?: ConsentInput[];
+}
+
 export interface AuthSessionResponse {
   accessToken: string;
   refreshToken: string;

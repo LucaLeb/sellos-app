@@ -123,6 +123,14 @@ Criterios:
 - No registrar OTP, contraseñas ni tokens en logs de producción.
 - Auditoría de operaciones críticas.
 
+#### OTP en desarrollo y proveedor real (pendiente)
+
+- Hoy **no hay servicio de mensajería**: no se envía SMS ni WhatsApp.
+- Con `OTP_PROVIDER=mock` (solo `development`/`test`), `MockOtpProvider` únicamente escribe el código en la consola/logs de la API: `[MockOtpProvider] ... code=XXXXXX`.
+- La UI del consumidor ya no ofrece OTP: usa email/contraseña o Google. Los endpoints OTP quedan para pruebas y compatibilidad.
+- `OTP_PROVIDER=mock` está prohibido fuera de desarrollo/test. Los demás valores (`twilio`, `webhook`, etc.) usan hoy `DisabledOtpProvider` y responden 503 al intentar enviar.
+- **Pendiente:** integrar un proveedor real (por ejemplo Twilio o WhatsApp Cloud API), con credenciales fuera del repositorio, y mantener el mock solo para desarrollo.
+
 ### 3.7 Datos demo locales
 
 - Comercio demo: **Monaco Barber** (`monaco-barber`), con perfil, sucursal, programas, niveles, recompensas y cupón `MONACO10`.

@@ -342,11 +342,12 @@ describe('Tier 3 - Cross-Feature Pairwise Combinations', () => {
     }
   });
 
-  it('T3-6 (#4 + #8 + #21): Playwright browser on /ingresar executes CORS-allowed OTP flow against API', async () => {
+  it('T3-6 (#4 + #8 + #22): Playwright browser on /ingresar executes email/password registration and login against API', async () => {
     if (!apiProc || !webProc || !browser) {
       throw new Error('Harness not initialized');
     }
-    const phone = nextTestPhone(tracker);
+    const email = `browser-flow-${tracker.runId}@test.local`;
+    const password = 'BrowserFlow!2026';
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });
@@ -359,57 +360,71 @@ describe('Tier 3 - Cross-Feature Pairwise Combinations', () => {
     });
     expect(navRes?.status()).toBe(200);
 
-    // Verify phone input exists on /ingresar
-    const hasInput = await page.locator('input').count();
-    expect(hasInput).toBeGreaterThan(0);
+    expect(await page.locator('input[type="email"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('input[type="password"]').count()).toBeGreaterThan(0);
+    expect(
+      await page
+        .getByRole('button', { name: 'Crear cuenta', exact: true })
+        .count(),
+    ).toBe(1);
 
     // Exercise real browser fetch from CORS_ORIGIN (webProc.baseUrl) to apiProc.baseUrl.
-    // A successful cross-origin POST proves CORS is allowed: if the API did not emit a
-    // valid Access-Control-Allow-Origin, the browser would reject the fetch and this
-    // evaluate() would throw. The ACAO response header itself is intentionally NOT read
-    // here because CORS only exposes safelisted response headers to JS (the server-side
-    // ACAO contract is asserted in T1-C4, T2-C6 and T3-4).
-    const cursor = apiProc.getLogCursor();
-    const browserReqStatus = await page.evaluate(
-      async ({ apiBase, targetPhone }) => {
-        const res = await fetch(`${apiBase}/api/v1/auth/otp/request`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: targetPhone, purpose: 'AUTH' }),
-        });
-        return { status: res.status };
-      },
-      { apiBase: apiProc.baseUrl, targetPhone: phone },
-    );
-
-    expect([200, 201]).toContain(browserReqStatus.status);
-    const code = apiProc.extractOtpCodeForPhone(phone, cursor);
-
-    const browserVerify = await page.evaluate(
-      async ({ apiBase, targetPhone, otpCode }) => {
-        const res = await fetch(`${apiBase}/api/v1/auth/otp/verify`, {
+    // A successful cross-origin POST proves CORS is allowed for the new auth endpoints.
+    const browserAuth = await page.evaluate(
+      async ({ apiBase, targetEmail, targetPassword }) => {
+        const consents = [
+          { scope: 'TERMS', version: '1.0', granted: true },
+          { scope: 'PRIVACY', version: '1.0', granted: true },
+          { scope: 'MARKETING', version: '1.0', granted: false },
+        ];
+        const registerRes = await fetch(`${apiBase}/api/v1/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            phone: targetPhone,
-            code: otpCode,
-            purpose: 'AUTH',
+            email: targetEmail,
+            password: targetPassword,
+            fullName: 'Browser Flow',
+            consents,
           }),
         });
-        const data = (await res.json()) as {
+        const register = (await registerRes.json()) as {
           accessToken?: string;
-          user?: { id?: string; phone?: string };
+          user?: { id?: string; email?: string };
         };
-        return { status: res.status, data };
+        const loginRes = await fetch(`${apiBase}/api/v1/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identifier: targetEmail,
+            password: targetPassword,
+          }),
+        });
+        const login = (await loginRes.json()) as {
+          accessToken?: string;
+          user?: { id?: string; email?: string };
+        };
+        return {
+          registerStatus: registerRes.status,
+          register,
+          loginStatus: loginRes.status,
+          login,
+        };
       },
-      { apiBase: apiProc.baseUrl, targetPhone: phone, otpCode: code },
+      {
+        apiBase: apiProc.baseUrl,
+        targetEmail: email,
+        targetPassword: password,
+      },
     );
 
-    expect(browserVerify.status).toBe(200);
-    expect(typeof browserVerify.data.accessToken).toBe('string');
-    expect(browserVerify.data.user?.phone).toBe(phone);
-    if (browserVerify.data.user?.id) {
-      tracker.userIds.add(browserVerify.data.user.id);
+    expect(browserAuth.registerStatus).toBe(201);
+    expect(typeof browserAuth.register.accessToken).toBe('string');
+    expect(browserAuth.register.user?.email).toBe(email);
+    expect(browserAuth.loginStatus).toBe(200);
+    expect(typeof browserAuth.login.accessToken).toBe('string');
+    expect(browserAuth.login.user?.email).toBe(email);
+    if (browserAuth.register.user?.id) {
+      tracker.userIds.add(browserAuth.register.user.id);
     }
     expect(pageErrors).toEqual([]);
     await context.close();

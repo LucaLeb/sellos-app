@@ -15,6 +15,26 @@ function renderLogin() {
   );
 }
 
+function mockFetchByUrl(
+  handlers: Record<string, () => Response | Promise<Response>>,
+) {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.href
+          : input.url;
+    const handler = Object.entries(handlers).find(([fragment]) =>
+      url.includes(fragment),
+    )?.[1];
+    if (!handler) {
+      throw new Error(`Unexpected fetch: ${url}`);
+    }
+    return handler();
+  });
+}
+
 describe('ConsumerLoginPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -24,75 +44,9 @@ describe('ConsumerLoginPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('valida teléfono E.164 antes de llamar a la API y normaliza espacios/guiones', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    const user = userEvent.setup();
-    renderLogin();
-
-    const phoneInput = screen.getByLabelText(/número de teléfono/i);
-    await user.type(phoneInput, '2974123456');
-    await user.click(screen.getByRole('button', { name: /solicitar código otp/i }));
-
-    expect(
-      screen.getByText(/formato internacional e\.164/i),
-    ).toBeInTheDocument();
-    expect(fetchSpy).not.toHaveBeenCalled();
-
-    fetchSpy.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          challengeId: 'ch-1',
-          expiresAt: '2026-11-26T15:10:00Z',
-          expiresInSeconds: 300,
-        }),
-        { status: 201 },
-      ),
-    );
-
-    await user.clear(phoneInput);
-    await user.type(phoneInput, '+54 9 297-412-3456');
-    await user.click(screen.getByRole('button', { name: /solicitar código otp/i }));
-
-    const codeInput = await screen.findByLabelText(/código de verificación/i);
-    expect(codeInput).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledWith(
-      '/api/v1/auth/otp/request',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ phone: '+5492974123456', purpose: 'AUTH' }),
-      }),
-    );
-
-    await user.type(codeInput, '9999');
-    await user.click(screen.getByRole('button', { name: /cambiar teléfono/i }));
-    fetchSpy.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          challengeId: 'ch-1b',
-          expiresAt: '2026-11-26T15:15:00Z',
-          expiresInSeconds: 300,
-        }),
-        { status: 201 },
-      ),
-    );
-    await user.click(screen.getByRole('button', { name: /solicitar código otp/i }));
-    expect(await screen.findByLabelText(/código de verificación/i)).toHaveValue('');
-  });
-
-  it('exige TERMS y PRIVACY separados y mantiene MARKETING opcional desmarcado por defecto', async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            challengeId: 'ch-1',
-            expiresAt: '2026-11-26T15:10:00Z',
-            expiresInSeconds: 300,
-          }),
-          { status: 201 },
-        ),
-      )
-      .mockResolvedValueOnce(
+  it('inicia sesión con email y contraseña', async () => {
+    const fetchSpy = mockFetchByUrl({
+      '/auth/login': () =>
         new Response(
           JSON.stringify({
             accessToken: 'access-1',
@@ -100,139 +54,97 @@ describe('ConsumerLoginPage', () => {
             expiresIn: '15m',
             user: {
               id: 'u-1',
-              phone: '+5492974123456',
-              email: null,
-              fullName: 'Lucía Pérez',
+              phone: null,
+              email: 'sofia@example.com',
+              fullName: 'Sofía Martínez',
               isPlatformAdmin: false,
               memberships: [],
             },
           }),
           { status: 200 },
         ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            user: {
-              id: 'u-1',
-              phone: '+5492974123456',
-              email: null,
-              fullName: 'Lucía Pérez',
-              phoneVerified: true,
-              phoneVerifiedAt: '2026-11-28T00:00:00.000Z',
-              status: 'ACTIVE',
-            },
-            profile: null,
-          }),
-          { status: 200 },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ code: 'ABC123DEF4', referrals: [] }),
-          { status: 200 },
-        ),
-      );
+      '/consumer/loyalty/accounts': () =>
+        new Response(JSON.stringify([]), { status: 200 }),
+    });
 
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText(/número de teléfono/i), '+5492974123456');
-    await user.click(screen.getByRole('button', { name: /solicitar código otp/i }));
+    await user.type(screen.getByLabelText(/^email$/i), 'SOFIA@example.com');
+    await user.type(screen.getByLabelText(/^contraseña$/i), 'KravixDemo2026!');
+    await user.click(screen.getByRole('button', { name: /^entrar$/i }));
 
-    const codeInput = await screen.findByLabelText(/código de verificación/i);
-    await user.type(codeInput, '123456');
-    await user.type(screen.getByLabelText(/nombre y apellido/i), 'Lucía Pérez');
-
-    const marketingCheckbox = screen.getByRole('checkbox', {
-      name: /novedades y promociones comerciales/i,
-    });
-    expect(marketingCheckbox).not.toBeChecked();
-
-    await user.click(
-      screen.getByRole('button', { name: /confirmar código e ingresar/i }),
-    );
-    expect(
-      screen.getByText(/aceptar los términos y condiciones y la política de privacidad/i),
-    ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-
-    await user.click(
-      screen.getByRole('checkbox', { name: /términos y condiciones/i }),
-    );
-    await user.click(
-      screen.getByRole('checkbox', { name: /política de privacidad/i }),
-    );
-    await user.click(
-      screen.getByRole('button', { name: /confirmar código e ingresar/i }),
-    );
-
-    expect(
-      await screen.findByRole('heading', { name: /mi perfil/i }, { timeout: 5000 }),
-    ).toBeInTheDocument();
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(4));
-    expect(fetchSpy.mock.calls[1]?.[1]).toMatchObject({
-      body: JSON.stringify({
-        phone: '+5492974123456',
-        code: '123456',
-        purpose: 'AUTH',
-        fullName: 'Lucía Pérez',
-        consents: [
-          { scope: 'TERMS', version: '1.0', granted: true },
-          { scope: 'PRIVACY', version: '1.0', granted: true },
-          { scope: 'MARKETING', version: '1.0', granted: false },
-        ],
-      }),
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/v1/auth/login',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({
+            identifier: 'sofia@example.com',
+            password: 'KravixDemo2026!',
+          }),
+        }),
+      );
     });
   });
 
-  it('muestra mensajes claros ante errores 401 y 429 en OTP', async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
+  it('avisa cuando el email ya está registrado al crear cuenta', async () => {
+    const fetchSpy = mockFetchByUrl({
+      '/auth/register': () =>
         new Response(
-          JSON.stringify({
-            challengeId: 'ch-2',
-            expiresAt: '2026-11-26T15:10:00Z',
-            expiresInSeconds: 300,
-          }),
-          { status: 201 },
+          JSON.stringify({ message: 'Ya existe una cuenta con ese email.' }),
+          { status: 409 },
         ),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ message: 'Invalid OTP' },), { status: 401 }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ message: 'Too many requests' }), { status: 429 }),
-      );
+    });
 
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText(/número de teléfono/i), '+5492974123456');
-    await user.click(screen.getByRole('button', { name: /solicitar código otp/i }));
+    await user.click(screen.getByRole('button', { name: /^crear cuenta$/i }));
+    await user.type(
+      screen.getByLabelText(/nombre y apellido/i),
+      'Sofía Martínez',
+    );
+    await user.type(screen.getByLabelText(/^email$/i), 'sofia@example.com');
+    await user.type(
+      screen.getByLabelText(/^contraseña$/i),
+      'KravixDemo2026!',
+    );
+    await user.type(
+      screen.getByLabelText(/repetir contraseña/i),
+      'KravixDemo2026!',
+    );
+    await user.click(screen.getByLabelText(/términos y condiciones/i));
+    await user.click(screen.getByLabelText(/política de privacidad/i));
+    await user.click(screen.getByRole('button', { name: /crear mi cuenta/i }));
 
-    await user.type(await screen.findByLabelText(/código de verificación/i), '000000');
-    await user.click(
-      screen.getByRole('checkbox', { name: /términos y condiciones/i }),
+    expect(await screen.findByText(/ya tiene una cuenta/i)).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/v1/auth/register',
+      expect.objectContaining({ method: 'POST' }),
     );
-    await user.click(
-      screen.getByRole('checkbox', { name: /política de privacidad/i }),
-    );
+  });
 
-    await user.click(
-      screen.getByRole('button', { name: /confirmar código e ingresar/i }),
+  it('exige aceptar términos y privacidad antes de crear la cuenta', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(screen.getByRole('button', { name: /^crear cuenta$/i }));
+    await user.type(screen.getByLabelText(/^email$/i), 'nueva@example.com');
+    await user.type(
+      screen.getByLabelText(/^contraseña$/i),
+      'KravixDemo2026!',
     );
+    await user.type(
+      screen.getByLabelText(/repetir contraseña/i),
+      'KravixDemo2026!',
+    );
+    await user.click(screen.getByRole('button', { name: /crear mi cuenta/i }));
+
     expect(
-      await screen.findByText(/código ingresado es incorrecto, expiró o ya fue utilizado/i),
+      screen.getByText(/debés aceptar términos y condiciones/i),
     ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole('button', { name: /confirmar código e ingresar/i }),
-    );
-    expect(
-      await screen.findByText(/superaste el máximo de intentos permitidos/i),
-    ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

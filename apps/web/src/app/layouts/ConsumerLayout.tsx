@@ -113,9 +113,11 @@ export function ConsumerLayout({ children }: ConsumerLayoutProps) {
       <header className="sticky top-0 z-20 border-b border-line bg-surface-raised/90 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white">
-              SK
-            </span>
+            <img
+              src="/icons/icon-192.png?v=2"
+              alt="Sellos Kravix"
+              className="h-10 w-10 shrink-0 rounded-full border border-brand-500/30 object-cover shadow-[0_0_18px_rgba(83,168,220,0.18)]"
+            />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-ink">Sellos Kravix</p>
               <p className="truncate text-[11px] text-ink-soft">Caleta Olivia</p>

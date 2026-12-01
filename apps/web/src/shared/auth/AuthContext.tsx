@@ -14,9 +14,11 @@ import { createPlatformApi, type PlatformApi } from '../api/platformApi';
 import type {
   AuthSessionResponse,
   AuthUser,
+  GoogleLoginDto,
   OtpRequestDto,
   OtpVerifyDto,
   PasswordLoginDto,
+  RegisterDto,
   TenantMembershipSummary,
 } from '../api/types';
 import { AuthContext, type AuthApi, type AuthContextValue } from './authContextStore';
@@ -205,6 +207,24 @@ export function AuthProvider({
     [applyAuthSession, authApi],
   );
 
+  const registerWithPassword = useCallback(
+    async (payload: RegisterDto) => {
+      const result = await authApi.registerWithPassword(payload);
+      applyAuthSession(result);
+      return result;
+    },
+    [applyAuthSession, authApi],
+  );
+
+  const loginWithGoogle = useCallback(
+    async (payload: GoogleLoginDto) => {
+      const result = await authApi.loginWithGoogle(payload);
+      applyAuthSession(result);
+      return result;
+    },
+    [applyAuthSession, authApi],
+  );
+
   const logout = useCallback(
     async (allSessions = false) => {
       const current = tokensRef.current;
@@ -241,6 +261,8 @@ export function AuthProvider({
       requestOtp,
       verifyOtp,
       loginWithPassword,
+      registerWithPassword,
+      loginWithGoogle,
       logout,
       refreshProfile,
       clearSession,
@@ -250,12 +272,14 @@ export function AuthProvider({
       clearSession,
       consumerApi,
       isLoading,
+      loginWithGoogle,
       loginWithPassword,
       logout,
       memberships,
       merchantApi,
       platformApi,
       refreshProfile,
+      registerWithPassword,
       requestOtp,
       tokens?.accessToken,
       user,

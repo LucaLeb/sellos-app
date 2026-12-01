@@ -2,10 +2,12 @@ import { createContext, useContext } from 'react';
 import type {
   AuthSessionResponse,
   AuthUser,
+  GoogleLoginDto,
   OtpRequestDto,
   OtpRequestResponse,
   OtpVerifyDto,
   PasswordLoginDto,
+  RegisterDto,
   TenantMembershipSummary,
 } from '../api/types';
 import type { createAuthApi } from '../api/authApi';
@@ -28,6 +30,8 @@ export interface AuthContextValue {
   requestOtp: (payload: OtpRequestDto) => Promise<OtpRequestResponse>;
   verifyOtp: (payload: OtpVerifyDto) => Promise<AuthSessionResponse>;
   loginWithPassword: (payload: PasswordLoginDto) => Promise<AuthSessionResponse>;
+  registerWithPassword: (payload: RegisterDto) => Promise<AuthSessionResponse>;
+  loginWithGoogle: (payload: GoogleLoginDto) => Promise<AuthSessionResponse>;
   logout: (allSessions?: boolean) => Promise<void>;
   refreshProfile: () => Promise<void>;
   clearSession: () => void;

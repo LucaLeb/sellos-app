@@ -91,8 +91,8 @@ export function ConsumerQrPage() {
               Requiere autenticación previa
             </h2>
             <p className="mt-1 text-xs text-ink-muted">
-              Para generar tu QR personal primero debés validar tu teléfono mediante
-              código OTP.
+              Para generar tu QR personal primero debés ingresar con tu email y
+              contraseña, o con Google.
             </p>
             <Link
               to="/ingresar"

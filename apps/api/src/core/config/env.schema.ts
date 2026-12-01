@@ -131,6 +131,10 @@ export const envSchema = z
       .default('mock'),
     OTP_TTL_SECONDS: intEnvField({ min: 30, max: 3600, defaultValue: 300 }),
     OTP_MAX_ATTEMPTS: intEnvField({ min: 1, max: 20, defaultValue: 5 }),
+    GOOGLE_CLIENT_ID: z.preprocess(
+      optionalCleanString,
+      z.string().max(255).optional(),
+    ),
     QR_SIGNING_SECRET: z.preprocess(
       cleanString,
       z.string().min(1, 'QR_SIGNING_SECRET is required'),

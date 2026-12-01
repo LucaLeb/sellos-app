@@ -391,7 +391,7 @@ describe('Tier 1 - Area B: Frontend Web & PWA (@loyalty/web)', () => {
     await context.close();
   });
 
-  it('T1-B4 (#4): Consumer OTP login route /ingresar renders phone input and OTP request controls', async () => {
+  it('T1-B4 (#4): Consumer auth route /ingresar renders email/password and registration controls', async () => {
     if (!webProc || !browser) throw new Error('Web harness not initialized');
 
     const context = await browser.newContext({
@@ -406,12 +406,16 @@ describe('Tier 1 - Area B: Frontend Web & PWA (@loyalty/web)', () => {
     });
     expect(res?.status()).toBe(200);
 
-    const hasPhoneOrInput = await page.evaluate(() => {
-      const inputs = Array.from(document.querySelectorAll('input'));
-      const buttons = Array.from(document.querySelectorAll('button'));
-      return inputs.length > 0 && buttons.length > 0;
-    });
-    expect(hasPhoneOrInput).toBe(true);
+    const authControls = await page.evaluate(() => ({
+      emailInputs: document.querySelectorAll('input[type="email"]').length,
+      passwordInputs: document.querySelectorAll('input[type="password"]').length,
+      hasRegisterTab: Array.from(document.querySelectorAll('button')).some(
+        (button) => button.textContent?.trim() === 'Crear cuenta',
+      ),
+    }));
+    expect(authControls.emailInputs).toBeGreaterThan(0);
+    expect(authControls.passwordInputs).toBeGreaterThan(0);
+    expect(authControls.hasRegisterTab).toBe(true);
     expect(pageErrors).toEqual([]);
     await context.close();
   });

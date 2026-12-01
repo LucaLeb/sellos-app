@@ -17,7 +17,11 @@
     "prisma:validate": "node prisma/run-prisma.cjs validate",
     "prisma:migrate:deploy": "node prisma/run-prisma.cjs migrate deploy",
     "prisma:migrate:status": "node prisma/run-prisma.cjs migrate status",
-    "prisma:migrate:diff": "node prisma/run-prisma.cjs migrate diff"
+    "prisma:migrate:diff": "node prisma/run-prisma.cjs migrate diff",
+    "db:seed": "node prisma/run-prisma.cjs db seed"
+  },
+  "prisma": {
+    "seed": "ts-node --transpile-only prisma/seed.ts"
   },
   "dependencies": {
     "@loyalty/shared-types": "0.1.0",
@@ -34,6 +38,7 @@
     "argon2": "^0.43.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "google-auth-library": "^11.3.4",
     "helmet": "^8.1.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",

@@ -98,13 +98,13 @@ export function ConsumerCardsPage() {
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-amber-200">
               Podés navegar libremente sin cuenta, pero para consultar o acumular sellos
-              y puntos necesitás identificarte con tu número de teléfono.
+              y puntos necesitás ingresar con tu email o con Google.
             </p>
             <Link
               to="/ingresar"
               className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-800"
             >
-              Ingresar con OTP
+              Ingresar o crear cuenta
             </Link>
           </section>
         ) : isLoading || loading ? (
