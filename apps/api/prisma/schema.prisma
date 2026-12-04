@@ -272,6 +272,7 @@ model QrToken {
   id                 String    @id @default(uuid()) @db.VarChar(36)
   userId             String    @map("user_id") @db.VarChar(36)
   nonceHash          String    @unique(map: "uq_qr_tokens_nonce_hash") @map("nonce_hash") @db.VarChar(64)
+  manualCodeHash     String?   @unique(map: "uq_qr_tokens_manual_code_hash") @map("manual_code_hash") @db.VarChar(64)
   expiresAt          DateTime  @map("expires_at") @db.DateTime(3)
   consumedAt         DateTime? @map("consumed_at") @db.DateTime(3)
   consumedByUserId   String?   @map("consumed_by_user_id") @db.VarChar(36)

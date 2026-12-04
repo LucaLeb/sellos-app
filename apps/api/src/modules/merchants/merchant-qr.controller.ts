@@ -38,7 +38,7 @@ export class MerchantQrController {
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary:
-      'Escanear un QR de consumidor: valida firma, vencimiento y uso único',
+      'Validar QR o código manual de consumidor: firma, vencimiento y uso único',
   })
   @ApiOkResponse({ type: ScanQrResponseDto })
   scan(
@@ -47,7 +47,8 @@ export class MerchantQrController {
     @Body() dto: ScanQrDto,
   ): Promise<ScanQrResponseDto> {
     return this.qrService.scan({
-      token: dto.token,
+      ...(dto.token ? { token: dto.token } : {}),
+      ...(dto.manualCode ? { manualCode: dto.manualCode } : {}),
       tenantId: context.tenant.id,
       actorUserId: user.id,
       ...(dto.branchId ? { branchId: dto.branchId } : {}),

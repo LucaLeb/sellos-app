@@ -2,6 +2,7 @@ import {
   createHash,
   createHmac,
   randomBytes,
+  randomInt,
   timingSafeEqual,
 } from 'node:crypto';
 import {
@@ -12,19 +13,21 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { BranchStatus, UserStatus } from '@prisma/client';
+import { BranchStatus, Prisma, UserStatus } from '@prisma/client';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { AuditService } from '../auth/audit.service';
 
 export interface IssueQrResult {
   token: string;
+  manualCode: string;
   expiresAt: string;
   expiresInSeconds: number;
 }
 
 export interface ScanQrInput {
-  token: string;
+  token?: string;
+  manualCode?: string;
   tenantId: string;
   actorUserId: string;
   branchId?: string;
@@ -47,9 +50,26 @@ interface QrPayload {
   e: number;
 }
 
+type QrTokenWithUser = Prisma.QrTokenGetPayload<{
+  include: {
+    user: {
+      select: {
+        id: true;
+        fullName: true;
+        status: true;
+        phoneVerifiedAt: true;
+        customerProfile: { select: { displayName: true } };
+      };
+    };
+  };
+}>;
+
 const QR_VERSION = 1;
 const MIN_NONCE_LENGTH = 16;
 const MAX_TOKEN_LENGTH = 4096;
+const MANUAL_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MANUAL_CODE_LENGTH = 8;
+const MANUAL_CODE_REGEX = /^[A-HJ-NP-Z2-9]{8}$/;
 
 @Injectable()
 export class QrService {
@@ -76,6 +96,8 @@ export class QrService {
     const signature = this.sign(encodedPayload);
     const token = `${encodedPayload}.${signature}`;
     const nonceHash = this.hashNonce(nonce);
+    const manualCode = this.generateManualCode();
+    const manualCodeHash = this.hashManualCode(manualCode);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.qrToken.updateMany({
@@ -84,7 +106,7 @@ export class QrService {
       });
 
       const created = await tx.qrToken.create({
-        data: { userId, nonceHash, expiresAt },
+        data: { userId, nonceHash, manualCodeHash, expiresAt },
         select: { id: true },
       });
 
@@ -103,6 +125,7 @@ export class QrService {
 
     return {
       token,
+      manualCode: this.formatManualCode(manualCode),
       expiresAt: expiresAt.toISOString(),
       expiresInSeconds: ttlSeconds,
     };
@@ -110,36 +133,80 @@ export class QrService {
 
   async scan(input: ScanQrInput): Promise<ScanQrResult> {
     const now = new Date();
-    const payload = await this.parseAndVerify(
-      input.token,
-      input.tenantId,
-      input.actorUserId,
-      input.branchId,
-    );
+    const rawToken = input.token?.trim() ?? '';
+    const rawManualCode = input.manualCode?.trim() ?? '';
+    const hasToken = rawToken.length > 0;
+    const hasManualCode = rawManualCode.length > 0;
 
-    if (payload.e * 1000 <= now.getTime()) {
-      await this.auditReject(input, 'expired');
-      throw new UnauthorizedException('El QR está vencido');
+    if (hasToken === hasManualCode) {
+      throw new BadRequestException(
+        'Enviá el contenido del QR o el código manual, pero no ambos.',
+      );
     }
 
-    const nonceHash = this.hashNonce(payload.n);
-    const qrToken = await this.prisma.qrToken.findUnique({
-      where: { nonceHash },
-      include: {
-        user: {
-          select: {
-            id: true,
-            fullName: true,
-            status: true,
-            phoneVerifiedAt: true,
-            customerProfile: { select: { displayName: true } },
+    let qrToken: QrTokenWithUser | null = null;
+
+    if (hasManualCode) {
+      const manualCode = this.normalizeManualCode(rawManualCode);
+      if (!manualCode) {
+        await this.auditReject(input, 'malformed_manual_code');
+        throw new UnauthorizedException('Código manual inválido');
+      }
+
+      qrToken = await this.prisma.qrToken.findUnique({
+        where: { manualCodeHash: this.hashManualCode(manualCode) },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              status: true,
+              phoneVerifiedAt: true,
+              customerProfile: { select: { displayName: true } },
+            },
           },
         },
-      },
-    });
+      });
+
+      if (!qrToken) {
+        await this.auditReject(input, 'unknown_manual_code');
+        throw new UnauthorizedException('Código manual inválido o vencido');
+      }
+    } else {
+      const payload = await this.parseAndVerify(
+        rawToken,
+        input.tenantId,
+        input.actorUserId,
+        input.branchId,
+      );
+
+      if (payload.e * 1000 <= now.getTime()) {
+        await this.auditReject(input, 'expired');
+        throw new UnauthorizedException('El QR está vencido');
+      }
+
+      qrToken = await this.prisma.qrToken.findUnique({
+        where: { nonceHash: this.hashNonce(payload.n) },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              status: true,
+              phoneVerifiedAt: true,
+              customerProfile: { select: { displayName: true } },
+            },
+          },
+        },
+      });
+
+      if (!qrToken) {
+        await this.auditReject(input, 'unknown_nonce');
+        throw new UnauthorizedException('QR inválido');
+      }
+    }
 
     if (!qrToken) {
-      await this.auditReject(input, 'unknown_nonce');
       throw new UnauthorizedException('QR inválido');
     }
 
@@ -204,6 +271,7 @@ export class QrService {
       metadata: {
         customerUserId: qrToken.userId,
         branchId: branch?.id ?? null,
+        method: hasManualCode ? 'manual_code' : 'token',
       },
     });
 
@@ -223,7 +291,6 @@ export class QrService {
       consumedAt: now.toISOString(),
     };
   }
-
   private async parseAndVerify(
     rawToken: string,
     tenantId: string,
@@ -302,6 +369,31 @@ export class QrService {
     );
   }
 
+  private generateManualCode(): string {
+    let code = '';
+    for (let index = 0; index < MANUAL_CODE_LENGTH; index += 1) {
+      code += MANUAL_CODE_ALPHABET.charAt(
+        randomInt(0, MANUAL_CODE_ALPHABET.length),
+      );
+    }
+    return code;
+  }
+
+  private normalizeManualCode(rawCode: string): string | null {
+    const normalized = rawCode.replace(/[\s-]/g, '').toUpperCase();
+    return MANUAL_CODE_REGEX.test(normalized) ? normalized : null;
+  }
+
+  private formatManualCode(code: string): string {
+    return `${code.slice(0, 4)}-${code.slice(4)}`;
+  }
+
+  private hashManualCode(code: string): string {
+    return createHmac('sha256', this.appConfig.qrSigningSecret)
+      .update(code)
+      .digest('hex');
+  }
+
   private sign(encodedPayload: string): string {
     return createHmac('sha256', this.appConfig.qrSigningSecret)
       .update(encodedPayload)
@@ -336,7 +428,8 @@ export class QrService {
       metadata: {
         reason,
         branchId: input.branchId ?? null,
-        tokenLength: input.token.length,
+        method: input.manualCode ? 'manual_code' : 'token',
+        tokenLength: input.token?.length ?? 0,
       },
     });
   }

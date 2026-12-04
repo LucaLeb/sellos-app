@@ -16,6 +16,7 @@
     "@loyalty/shared-types": "0.1.0",
     "@loyalty/shared-utils": "0.1.0",
     "@loyalty/validation": "0.1.0",
+    "@zxing/browser": "^0.2.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

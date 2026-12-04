@@ -37,6 +37,7 @@ describe('ConsumerQrPage', () => {
     const consumerApi = {
       issueQr: vi.fn().mockResolvedValue({
         token: 'payload.signature',
+        manualCode: 'ABCD-EFGH',
         expiresAt: new Date(Date.now() + 60_000).toISOString(),
         expiresInSeconds: 60,
       }),
@@ -58,6 +59,10 @@ describe('ConsumerQrPage', () => {
     expect(consumerApi.issueQr).toHaveBeenCalledTimes(1);
     expect(
       await screen.findByRole('button', { name: /generar nuevo qr/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('ABCD-EFGH')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /copiar código/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/nunca contendrá tu teléfono, saldo, puntos/i),

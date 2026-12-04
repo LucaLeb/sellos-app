@@ -298,12 +298,14 @@ export interface UpdateConsumerProfileInput {
 
 export interface IssueQrResult {
   token: string;
+  manualCode: string;
   expiresAt: string;
   expiresInSeconds: number;
 }
 
 export interface ScanQrInput {
-  token: string;
+  token?: string;
+  manualCode?: string;
   branchId?: string;
 }
 

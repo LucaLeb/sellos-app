@@ -13,7 +13,12 @@ export function ConsumerQrPage() {
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [generating, setGenerating] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [qr]);
 
   useEffect(() => {
     if (!qr) {
@@ -66,6 +71,17 @@ export function ConsumerQrPage() {
     }
   }
 
+  async function handleCopyCode() {
+    if (!qr?.manualCode) return;
+    try {
+      await navigator.clipboard.writeText(qr.manualCode);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setErrorMessage('No pudimos copiar el código. Dictalo manualmente.');
+    }
+  }
+
   const expired = qr !== null && remainingSeconds === 0;
 
   return (
@@ -111,9 +127,26 @@ export function ConsumerQrPage() {
                   className="mx-auto h-64 w-64 max-w-full rounded-xl border border-line bg-white p-2"
                 />
                 <p className="text-xs text-ink-muted">
-                  Vence en <strong>{remainingSeconds}s</strong>. Pedile al comercio que lo
-                  escanee ahora.
+                  Vence en <strong>{remainingSeconds}s</strong>. Mostralo para escanear o
+                  dictá el código si el comercio no tiene lector.
                 </p>
+                {qr.manualCode && (
+                  <div className="rounded-xl border border-brand-500/30 bg-surface p-3">
+                    <p className="text-[11px] font-semibold tracking-wide text-ink-soft uppercase">
+                      Código manual
+                    </p>
+                    <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-ink">
+                      {qr.manualCode}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCode()}
+                      className="mt-2 inline-flex min-h-8 items-center justify-center rounded-lg border border-line px-3 py-1 text-xs font-semibold text-brand-500 transition hover:bg-surface-hover"
+                    >
+                      {copied ? 'Copiado' : 'Copiar código'}
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-2">
@@ -156,7 +189,7 @@ export function ConsumerQrPage() {
         <section className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xs sm:p-5">
           <h2 className="text-sm font-semibold text-ink">Cómo usar tu QR</h2>
           <ul className="mt-2 space-y-1.5 text-xs text-ink-muted">
-            <li>Mostralo al personal del comercio para que identifique tu cuenta.</li>
+            <li>Mostrá el QR al personal o dictá el código manual si no tienen lector.</li>
             <li>El comercio registra la acreditación de sellos/puntos o el canje de recompensas.</li>
             <li>Tu QR nunca contendrá tu teléfono, saldo, puntos ni información personal legible.</li>
             <li>Es de un solo uso y vence en pocos segundos; generá uno nuevo si es necesario.</li>

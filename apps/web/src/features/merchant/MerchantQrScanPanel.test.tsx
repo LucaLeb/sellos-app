@@ -57,8 +57,8 @@ describe('MerchantQrScanPanel', () => {
 
     expect(await screen.findByRole('option', { name: /sucursal centro/i })).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/contenido del qr/i), 'payload.signature');
-    await user.click(screen.getByRole('button', { name: /validar qr/i }));
+    await user.type(screen.getByLabelText(/código manual o contenido/i), 'abcd-efgh');
+    await user.click(screen.getByRole('button', { name: /validar código/i }));
 
     expect(await screen.findByText('Lucía Gómez')).toBeInTheDocument();
     expect(merchantApi.scanQr).toHaveBeenCalledWith('ten-1', {

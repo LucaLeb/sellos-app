@@ -5,6 +5,7 @@ import { useAuth } from '../../shared/auth/authContextStore';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 import { MerchantLoyaltyActions } from './MerchantLoyaltyActions';
 import { MerchantPromotionActions } from './MerchantPromotionActions';
+import { QrCameraScanner } from './QrCameraScanner';
 
 const inputClass =
   'mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
@@ -20,6 +21,7 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
   const [token, setToken] = useState('');
   const [loadingBranches, setLoadingBranches] = useState(true);
   const [scanning, setScanning] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ScanQrResult | null>(null);
 
@@ -57,20 +59,20 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
     };
   }, [merchantApi, tenantId]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function validateCredential(rawValue: string) {
     setErrorMessage(null);
     setResult(null);
+    const value = rawValue.trim();
 
-    if (token.trim().length === 0) {
-      setErrorMessage('Escaneá o pegá el contenido del QR del consumidor.');
+    if (value.length === 0) {
+      setErrorMessage('Escaneá, pegá el contenido o ingresá el código del consumidor.');
       return;
     }
 
     setScanning(true);
     try {
       const scanned = await merchantApi.scanQr(tenantId, {
-        token: token.trim(),
+        ...(value.includes('.') ? { token: value } : { manualCode: value }),
         ...(branchId ? { branchId } : {}),
       });
       setResult(scanned);
@@ -79,11 +81,16 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
       setErrorMessage(
         error instanceof ApiError
           ? error.message
-          : 'No pudimos validar el QR del consumidor.',
+          : 'No pudimos validar el QR o el código del consumidor.',
       );
     } finally {
       setScanning(false);
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void validateCredential(token);
   }
 
   return (
@@ -96,8 +103,8 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
         <div>
           <h2 className="text-base font-bold text-ink">Escanear QR del consumidor</h2>
           <p className="mt-1 text-xs text-ink-muted">
-            Usá un lector de códigos o pegá el contenido del QR. El servidor valida la
-            firma, el vencimiento y que el código no haya sido usado antes.
+            Escaneá con la cámara, usá un lector o ingresá el código manual que muestra
+            el consumidor. El servidor valida el vencimiento y que no haya sido usado.
           </p>
         </div>
 
@@ -132,14 +139,14 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
 
         <div>
           <label htmlFor="qr-token" className="block text-xs font-semibold text-ink">
-            Contenido del QR
+            Código manual o contenido del QR
           </label>
           <textarea
             id="qr-token"
-            rows={3}
+            rows={2}
             value={token}
             onChange={(event) => setToken(event.target.value)}
-            placeholder="Pegá aquí el contenido del QR o usá el lector"
+            placeholder="Ej. ABCD-EFGH o pegá el contenido del QR"
             className={inputClass}
           />
         </div>
@@ -152,11 +159,19 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
 
         <div className="flex flex-wrap gap-2">
           <button
+            type="button"
+            onClick={() => setCameraOpen((open) => !open)}
+            disabled={scanning || activeBranches.length === 0}
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-500/40 bg-brand-500/10 px-4 py-2 text-sm font-semibold text-brand-300 transition hover:bg-brand-500/20 disabled:opacity-60"
+          >
+            {cameraOpen ? 'Cerrar cámara' : 'Escanear con cámara'}
+          </button>
+          <button
             type="submit"
             disabled={scanning || activeBranches.length === 0}
             className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
           >
-            {scanning ? 'Validando...' : 'Validar QR'}
+            {scanning ? 'Validando...' : 'Validar código'}
           </button>
           <button
             type="button"
@@ -169,6 +184,17 @@ export function MerchantQrScanPanel({ tenantId }: MerchantQrScanPanelProps) {
             Limpiar
           </button>
         </div>
+
+        {cameraOpen && (
+          <QrCameraScanner
+            onCancel={() => setCameraOpen(false)}
+            onResult={(decoded) => {
+              setCameraOpen(false);
+              setToken(decoded);
+              void validateCredential(decoded);
+            }}
+          />
+        )}
       </form>
 
       {result && (

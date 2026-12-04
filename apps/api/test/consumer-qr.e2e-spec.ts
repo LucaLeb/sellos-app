@@ -179,13 +179,28 @@ describe('Etapa 3 - Consumidores y QR', () => {
     return branch.id;
   }
 
-  async function issueQr(token = consumerToken): Promise<string> {
+  async function issueQrPayload(token = consumerToken): Promise<{
+    token: string;
+    manualCode: string;
+    expiresAt: string;
+    expiresInSeconds: number;
+  }> {
     const res = await request(server)
       .post('/api/v1/consumer/qr')
       .set('Authorization', `Bearer ${token}`)
       .expect(201);
     expect(typeof res.body.token).toBe('string');
-    return res.body.token as string;
+    expect(typeof res.body.manualCode).toBe('string');
+    return res.body as {
+      token: string;
+      manualCode: string;
+      expiresAt: string;
+      expiresInSeconds: number;
+    };
+  }
+
+  async function issueQr(token = consumerToken): Promise<string> {
+    return (await issueQrPayload(token)).token;
   }
 
   beforeAll(async () => {
@@ -434,6 +449,30 @@ describe('Etapa 3 - Consumidores y QR', () => {
     const actions = audits.map((a) => a.action);
     expect(actions).toContain('QR_SCAN_SUCCESS');
     expect(actions).toContain('QR_SCAN_REJECTED');
+  });
+
+  it('escanea con código manual normalizado y rechaza reutilización', async () => {
+    const issued = await issueQrPayload();
+    expect(issued.manualCode).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+
+    const normalizedInput = issued.manualCode
+      .toLowerCase()
+      .replace('-', ' ');
+
+    const scan = await request(server)
+      .post(`/api/v1/tenants/${tenantAId}/qr/scan`)
+      .set('Authorization', `Bearer ${ownerAToken}`)
+      .send({ manualCode: normalizedInput, branchId: branchAId })
+      .expect(200);
+
+    expect(scan.body.customer.id).toBe(consumerId);
+    expect(scan.body.customer.phone).toBeUndefined();
+
+    await request(server)
+      .post(`/api/v1/tenants/${tenantAId}/qr/scan`)
+      .set('Authorization', `Bearer ${ownerAToken}`)
+      .send({ manualCode: issued.manualCode, branchId: branchAId })
+      .expect(409);
   });
 
   it('rechaza QR con firma inválida, vencidos y sucursales de otro tenant o inactivas', async () => {

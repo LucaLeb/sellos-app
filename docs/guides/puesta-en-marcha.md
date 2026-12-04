@@ -90,7 +90,7 @@ npm run prisma:migrate:deploy --workspace=@loyalty/api
 npm run prisma:migrate:status --workspace=@loyalty/api
 ```
 
-Resultado esperado: `Database schema is up to date!` y 7 migraciones aplicadas.
+Resultado esperado: `Database schema is up to date!` y 8 migraciones aplicadas.
 
 El primer `npm run build` también genera el cliente Prisma y compila los paquetes compartidos que consumen la API y la web.
 
@@ -208,8 +208,9 @@ URLs útiles:
 4. La cuenta nueva acepta Términos y Privacidad; las comunicaciones de marketing son opcionales.
 5. Para probar rápido podés usar el consumidor demo del seed: `demo@kravix.test` / `KravixDemo2026!`.
 6. En `/perfil` podés editar tus datos, ver tu email, tu código de referido y aplicar códigos de otros.
-7. En `/mi-qr` generá tu QR personal (vence en 60 s y es de un solo uso).
+7. En `/mi-qr` generá tu QR personal (vence en 60 s y es de un solo uso). Debajo del QR aparece un código manual agrupado, por ejemplo `ABCD-EFGH`, para dictar si el comercio no tiene lector.
 8. En `/tarjetas` y en la home autenticada verás saldos, sellos, niveles, recompensas y promociones cuando el comercio acredite movimientos.
+9. En `/comercio` → **Escanear QR**, el comercio puede usar la cámara, un lector físico o ingresar el código manual. El QR y el código manual son equivalentes, vencen juntos y son de un solo uso. La cámara requiere HTTPS o `localhost`; si el navegador no la permite, usá el código manual.
 
 > OTP sigue existiendo en el backend para pruebas y compatibilidad, pero ya no se ofrece en la UI del consumidor. No hay envío real de SMS/WhatsApp; el proveedor de mensajería sigue pendiente.
 

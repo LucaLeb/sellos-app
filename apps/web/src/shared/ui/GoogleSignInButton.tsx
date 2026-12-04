@@ -37,11 +37,32 @@ export function GoogleSignInButton({
   onCredential,
   disabled = false,
 }: GoogleSignInButtonProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const callbackRef = useRef(onCredential);
   const [failed, setFailed] = useState(false);
+  const [buttonWidth, setButtonWidth] = useState(320);
 
   callbackRef.current = onCredential;
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    const updateWidth = () => {
+      const width = wrapper.clientWidth;
+      if (width > 0) {
+        setButtonWidth(Math.min(400, Math.max(200, Math.floor(width))));
+      }
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!clientId) return;
@@ -76,7 +97,7 @@ export function GoogleSignInButton({
         shape: 'pill',
         text: 'continue_with',
         logo_alignment: 'left',
-        width: 320,
+        width: buttonWidth,
       });
     };
 
@@ -110,12 +131,12 @@ export function GoogleSignInButton({
       cancelled = true;
       script.removeEventListener('load', initialize);
     };
-  }, [clientId]);
+  }, [buttonWidth, clientId]);
 
   if (!clientId) return null;
   if (failed) {
     return (
-      <p className="rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+      <p className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-center text-xs text-ink-muted">
         No pudimos cargar Google. Podés ingresar con email y contraseña.
       </p>
     );
@@ -123,9 +144,13 @@ export function GoogleSignInButton({
 
   return (
     <div
-      ref={containerRef}
-      className={disabled ? 'pointer-events-none opacity-60' : undefined}
+      ref={wrapperRef}
+      className={`flex w-full justify-center ${
+        disabled ? 'pointer-events-none opacity-60' : ''
+      }`}
       aria-disabled={disabled}
-    />
+    >
+      <div ref={containerRef} />
+    </div>
   );
 }

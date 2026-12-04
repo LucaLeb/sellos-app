@@ -447,12 +447,6 @@ export function ConsumerLoginPage() {
               }}
               disabled={submitting}
             />
-
-            {!googleClientId && (
-              <p className="text-center text-[11px] text-ink-soft">
-                Google se habilita cuando configurás el Client ID en el entorno.
-              </p>
-            )}
           </section>
         )}
       </div>

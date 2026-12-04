@@ -1,15 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-} from 'class-validator';
+import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class IssueQrResponseDto {
   @ApiProperty({ description: 'Contenido firmado del QR personal' })
   token!: string;
+
+  @ApiProperty({
+    description: 'Código manual agrupado para dictar cuando no hay lector',
+    example: 'ABCD-EFGH',
+  })
+  manualCode!: string;
 
   @ApiProperty()
   expiresAt!: string;
@@ -19,11 +19,22 @@ export class IssueQrResponseDto {
 }
 
 export class ScanQrDto {
-  @ApiProperty({ description: 'Contenido del QR presentado por el consumidor' })
+  @ApiPropertyOptional({
+    description: 'Contenido firmado del QR presentado por el consumidor',
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(4096)
-  token!: string;
+  token?: string;
+
+  @ApiPropertyOptional({
+    description: 'Código manual de 8 caracteres mostrado por el consumidor',
+    example: 'ABCD-EFGH',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  manualCode?: string;
 
   @ApiPropertyOptional({ description: 'Sucursal donde se realiza el escaneo' })
   @IsOptional()
